@@ -9,7 +9,7 @@ files:
       - lining
       - unisex
       - winter
-      - elasticated ham
+      - elasticated hem
       - front placket
       - nylon zip
   - name: image_3.png
@@ -20,7 +20,7 @@ files:
       - cuffs
       - standing collar
       - topstitched cuffs
-      - assymetric cut
+      - asymmetric cut
       - female
       - womens
   - name: image_4.jpg
@@ -72,7 +72,7 @@ files:
       - skirt
       - maxi
       - long
-      - topstiched waistband
+      - topstitched waistband
       - back
       - back darts
       - center back seam
@@ -87,7 +87,7 @@ files:
       - front
       - back
       - shorts
-      - medium lenght
+      - medium length
       - front folds
       - back darts
       - folded hem
@@ -164,7 +164,7 @@ files:
       - cuffs topstitched
       - cuffs with button closure
       - v-neckline
-      - assymetric hem
+      - asymmetric hem
   - name: image_13.jpg
     labels:
       - front
@@ -231,7 +231,7 @@ files:
       - skirt
       - waistband
       - back darts
-      - topstiched waistband
+      - topstitched waistband
       - long
       - maxi
       - back slit
@@ -280,7 +280,7 @@ files:
       - gathered at shoulders
       - female
       - coverstitched neckline
-      - coversitched sleeve hems
+      - coverstitched sleeve hems
       - coverstitched hem
       - jersey
       - female
@@ -328,7 +328,7 @@ files:
       - ribbed hem
       - ribbed cuffs
       - ribbed neckline
-      - high neck
+      - high neckline
   - name: image_24.png
     labels:
       - back
@@ -336,10 +336,10 @@ files:
       - padded
       - jacket
       - long sleeve
-      - high neck
+      - high neckline
       - standing collar
       - back darts
-      - drop shoulder
+      - dropped shoulder
   - name: image_25.jpg
     labels:
       - front
@@ -391,7 +391,7 @@ files:
       - front
       - back
       - dress
-      - full lenght
+      - full-length
       - maxi
       - long sleeve
       - princess seams
@@ -435,7 +435,7 @@ files:
       - fly
       - slide-in pockets
       - fly topstitched
-      - flat-felled seams
+      - flat felled seam
       - topstitched waistband
       - stud button
   - name: image_32.jpg
@@ -445,7 +445,7 @@ files:
       - trousers
       - long
       - front drape
-      - assymetric drape
+      - asymmetric drape
       - back darts
       - waist facing
       - back welt pocket
@@ -460,7 +460,7 @@ files:
       - long
       - womens
       - female
-      - assymetric drape
+      - asymmetric drape
       - draped hips
       - side slit
       - high neckline
@@ -541,9 +541,9 @@ files:
       - gathered sleeves
       - balloon sleeves
       - gathered cuffs
-      - assymetric hem
+      - asymmetric hem
       - keyhole neckline
-      - high neck
+      - high neckline
   - name: image_40.webp
     labels:
       - shirt
@@ -567,7 +567,7 @@ files:
       - front
       - back
       - scoop neckline
-      - assymetric closure
+      - asymmetric closure
       - blind hem
       - raglan sleeve
 
@@ -594,7 +594,7 @@ files:
       - female
       - midi
       - back zip
-      - boat neck
+      - boat neckline
       - short sleeve
       - cap sleeve
       - standing collar
@@ -604,7 +604,7 @@ files:
       - back
       - womens
       - female
-      - assymetric front closure
+      - asymmetric front closure
       - princess seams
       - back darts
       - shoulder darts
@@ -633,11 +633,11 @@ files:
       - lining
       - pocket flaps
       - stud button pockets
-      - drop shoulder
+      - dropped shoulder
       - ribbed cuff
       - ribbed waistband
-      - ribbed collat
-      - arm pocker
+      - ribbed collar
+      - arm pocket
   - name: image_47.jpg
     labels:
       - front
@@ -757,7 +757,7 @@ files:
       - topstitched pockets
       - back yoke
       - topstitched yoke
-      - flat-felled seams
+      - flat felled seam
   - name: image_57.jpg
     labels:
       - front
@@ -810,7 +810,7 @@ files:
     labels:
       - front
       - skirt
-      - assymetric
+      - asymmetric
       - pleated
       - waistband
       - folds
@@ -855,7 +855,7 @@ files:
     labels:
       - skinny
       - slim
-      - flat-felled seams
+      - flat felled seam
       - zip
       - fly
       - stud button
@@ -880,21 +880,21 @@ files:
     - blind hem
     - welt pockets
     - tailored
-    - neck facing
-    - funnel neck
-    - ankle lenght
+    - neckline facing
+    - funnel neckline
+    - ankle-length
   - name: image_65.jpg
     labels:
-      - boat neck
+      - boat neckline
       - loose fit
-      - assymetric hem
+      - asymmetric hem
       - lace trim sleeves
       - lace trim edge
       - womens
       - female
   - name: image_66.png
     labels:
-      - funnel neck
+      - funnel neckline
       - button
       - blind hem
       - medium
@@ -930,8 +930,8 @@ files:
       - womens
       - female
       - pencil
-      - knee-lenght
-      - assymetric front
+      - knee-length
+      - asymmetric front
       - button closure
   - name: image_69.jpg
     labels:
@@ -948,7 +948,7 @@ files:
     labels:
     - dress
     - front
-    - knee-leght
+    - knee-length
     - cowl neckline
     - drape
     - ruched sides
@@ -960,7 +960,7 @@ files:
   - name: image_71.png
     labels:
       - blazer
-      - high neck
+      - high neckline
       - standing collar
       - double breasted
       - topstitched belt
@@ -1039,7 +1039,7 @@ files:
       - denim
       - concealed placket
       - straight collar
-      - dropped shoulders
+      - dropped shoulder
       - front yoke
       - chest pockets
       - pocket flaps
@@ -1094,7 +1094,7 @@ files:
       - front
       - back darts
       - back pockets
-      - flat-felled seams
+      - flat felled seam
       - denim
   - name: image_80.jpg
     labels: 
@@ -1156,7 +1156,7 @@ files:
       - back darts
       - back pockets
       - blind hem
-      - assymetric front
+      - asymmetric front
       - topstitched pockets
   - name: image_85.png
     labels:
@@ -1165,11 +1165,11 @@ files:
       - female
       - belt
       - buckle
-      - assymetric front
+      - asymmetric front
       - wrap front
       - lining
       - blind hem
-      - high neck
+      - high neckline
       - welt pockets
   - name: image_86.png
     labels: 
@@ -1180,7 +1180,7 @@ files:
       - long leg
       - wide leg
       - sleeveless
-      - boat neck
+      - boat neckline
   - name: image_87.jpg
     labels:
       - coat
@@ -1189,9 +1189,9 @@ files:
       - short
       - lining
       - seams pressed flat
-      - assymetric front
-      - funnel neck
-      - high neck
+      - asymmetric front
+      - funnel neckline
+      - high neckline
       - buttons
       - a-line
       - wide sleeves
@@ -1203,7 +1203,7 @@ files:
     - skirt
     - female
     - womens
-    - knee-lenght
+    - knee-length
     - darts
     - inserts
     - godet
@@ -1224,7 +1224,7 @@ files:
       - topstitched cuffs
       - straight collar
       - topstitched collar
-      - v-neck
+      - v-neckline
       - concealed placket
       - folded hem
       - female
@@ -1239,7 +1239,7 @@ files:
       - frill hem
       - pin hem
       - back zip
-      - high neck
+      - high neckline
       - maxi
       - french seams
       - voluminous
@@ -1275,7 +1275,7 @@ files:
     labels:
       - coat
       - trench
-      - trenchcoat
+      - trench coat
       - gun flap
       - topstitched cuffs
       - belted cuffs
@@ -1315,10 +1315,10 @@ files:
       - one sleeve
       - drape
       - twisted neckline
-      - high neck
+      - high neckline
       - long sleeve
       - top
-      - assymetric
+      - asymmetric
       - twist
       - womens
       - female
@@ -1331,7 +1331,7 @@ files:
       - pocket flaps
       - waistband
       - back pockets
-      - assymetric
+      - asymmetric
       - blind hem
       - front dart
       - fly
@@ -1342,14 +1342,14 @@ files:
   - name: image_96.png
     labels:
       - coat
-      - assymetric
+      - asymmetric
       - lining
       - double yoke
       - topstitched cuffs
       - fused cuffs
       - welt pocket
       - raglan sleeve
-      - high neck
+      - high neckline
       - standing collar
       - topstitched collar
       - button-closure collar
@@ -1377,7 +1377,7 @@ files:
       - parka
       - loose fit
       - hood
-      - neck facing
+      - neckline facing
       - topstitched shoulders
       - lining
       - drawstring waist
@@ -1387,7 +1387,7 @@ files:
       - front placket
       - zip
       - snap button collar
-      - flat-felled seams
+      - flat felled seam
   - name: image_121.jpg
     labels:
       - coat
@@ -1416,7 +1416,7 @@ files:
       - trouser
       - wide leg
       - thin
-      - v - notch legline
+      - v-notch legline
       - elasticated waistband
       - drawstring waistband
       - tassel pullers
@@ -1454,7 +1454,7 @@ files:
       - back
       - front
       - double yoke
-      - topstiched princess seams
+      - topstitched princess seams
       - folded hem
       - button-closure cuffs
       - cocoon sleeve
@@ -1491,7 +1491,7 @@ files:
       - topstitched cuffs
       - straight collar
       - armhole topstitched
-      - flat-felled seams
+      - flat felled seam
       - jacket
       - denim
       - boxy fit
@@ -1512,7 +1512,7 @@ files:
       - mini
       - womens
       - female
-      - cowl neck
+      - cowl neckline
       - neckline facing
       - pin hem
       - chain straps
@@ -1556,7 +1556,7 @@ files:
       - ruffle sleeves
       - lace trim sleeves
       - underbust lace insert
-      - zigzaged lace
+      - zigzagged lace
       - pin hem
       - womens
       - female
@@ -1589,10 +1589,10 @@ files:
       - stretch
       - front twist
       - side ruching
-      - assymetric
-      - assymetric skirt
+      - asymmetric
+      - asymmetric skirt
       - skirt ruffle
-      - narrow sleeves
+      - fitted sleeves
       - cut-out
       - womens
       - female
@@ -1610,14 +1610,14 @@ files:
       - belt loops
       - waistband
       - topstitched waistband
-      - flat-felled seams
+      - flat felled seam
       - side slits
       - back yoke
       - topstitched yoke
       - back pockets
       - jewellery pocket
       - slide-in pockets
-      - knee-lenght
+      - knee-length
       - womens
       - female
   - name: image_114.jpg
@@ -1657,8 +1657,8 @@ files:
       - dress
       - front
       - back
-      - assymetric
-      - assymetric hem
+      - asymmetric
+      - asymmetric hem
       - skirt insert
       - princess seams
       - sleeveless
@@ -1672,7 +1672,7 @@ files:
       - back yoke
       - double yoke
       - topstitched yoke
-      - flat-felled seams
+      - flat felled seam
       - topstitched collar
       - sleeve placket
       - topstitched cuffs
@@ -1728,7 +1728,7 @@ files:
       - trouser
       - front
       - back
-      - flat-felled seams
+      - flat felled seam
       - folded hem
       - topstitched fly
       - fly
@@ -1745,7 +1745,7 @@ files:
     - top
     - womens
     - female
-    - high neck
+    - high neckline
     - drape
     - gathered neckline
     - ruched waistband
@@ -1756,7 +1756,7 @@ files:
     - top
     - sleeveless
     - ruffle
-    - assymetric
+    - asymmetric
     - pin hem
     - neckline binding
     - armhole binding
@@ -1803,7 +1803,7 @@ files:
       - seams pressed open
       - three piece sleeve
       - button-closure cuffs
-      - buttonkoles
+      - buttonholes
       - standing collar
   - name: image_128.jpg
     labels:
@@ -1911,8 +1911,8 @@ files:
       - slide-in pockets
       - pencil
       - skirt
-      - knee-lenght
-      - wasitband
+      - knee-length
+      - waistband
   - name: image_135.png
     labels:
       - lapel collar
@@ -2106,7 +2106,7 @@ files:
       - front pleats
       - front darts
       - wide leg
-      - assymetric fly
+      - asymmetric fly
       - fly
       - topstitched waistband
       - button closure
@@ -2141,7 +2141,7 @@ files:
       - topstitched armhole
       - cocoon sleeve
       - seams pressed open
-      - neck facing
+      - neckline facing
       - v-neckline
       - long
       - maxi
@@ -2240,7 +2240,7 @@ files:
   - name: image_161.jpg
     labels:
       - jacket
-      - funnel neck
+      - funnel neckline
       - lining
       - womens
       - welt pockets
@@ -2265,7 +2265,7 @@ files:
       - turtleneck
       - waistcoat
       - sleeveless
-      - assymetric front
+      - asymmetric front
       - button
       - boxy fit
       - lining
@@ -2288,9 +2288,9 @@ files:
   - name: image_165.jpg
     labels:
       - cowl neckline
-      - high neck
+      - high neckline
       - button-up shoulder
-      - neck facing
+      - neckline facing
       - open cuffs
       - button-closure cuffs
       - drape
@@ -2311,7 +2311,7 @@ files:
       - dropped shoulder
   - name: image_167.jpg
     labels:
-      - high neck
+      - high neckline
       - quarter zip
       - fitted
       - knit
@@ -2358,12 +2358,12 @@ files:
       - womens
       - female
       - button-closure collar
-      - high neck
+      - high neckline
       - keyhole back
       - back darts
       - tailored
       - fitted
-      - volumionous
+      - voluminous
       - pin hem
       - midi
   - name: image_171.jpg
@@ -2382,9 +2382,9 @@ files:
     labels:
       - dress
       - maxi
-      - high neck
+      - high neckline
       - buckle
-      - v-neck
+      - v-neckline
       - gathered
       - folded hem
       - a-line
@@ -2461,7 +2461,7 @@ files:
       - lining
       - double-breasted
       - standing collar
-      - high neck
+      - high neckline
       - topstitched collar
       - fused collar
       - short
@@ -2484,7 +2484,7 @@ files:
     labels:
       - back
       - skirt
-      - knee-lenght
+      - knee-length
       - lining
       - back split
       - back darts
@@ -2530,10 +2530,10 @@ files:
   - name: image_184.jpg
     labels:
       - top
-      - assymetric
+      - asymmetric
       - womens
       - female
-      - high neck
+      - high neckline
       - sleeveless
       - front ruffle
       - drape
@@ -2548,7 +2548,7 @@ files:
       - belt
       - center back seam
       - lining
-      - ankle-lenght
+      - ankle-length
       - back slit
       - blind hem
       - fused collar
@@ -2650,7 +2650,7 @@ files:
       - rings
       - underband
       - bagged out
-      - scoop neck
+      - scoop neckline
       - low back
       - stretch
       - womens
@@ -2666,7 +2666,7 @@ files:
       - lining
       - overlocked seams
       - raglan sleeve
-      - high neck
+      - high neckline
       - front
       - fitted
       - womens
@@ -2678,12 +2678,12 @@ files:
       - drawstring waistband
       - drawstring neckline
       - hood
-      - high neck
+      - high neckline
       - front placket
       - pocket flaps
       - button closure pockets
       - topstitched cuffs
-      - flat- felled seams
+      - flat felled seam
       - straight fit
       - mens
       - male
@@ -2721,8 +2721,8 @@ files:
       - oversize
       - loose fit
       - zip pockets
-      - drawstring neck
-      - high neck
+      - drawstring neckline
+      - high neckline
       - standing collar
       - collar topstitched
       - neckline facing
@@ -2736,7 +2736,7 @@ files:
       - back
       - yoke
       - topstitched yoke
-      - flat felled seams
+      - flat felled seam
       - back pockets
       - patch pockets
       - pockets topstitched
@@ -2787,7 +2787,7 @@ files:
       - drawstring waistband
       - front fly
       - button-closure pockets
-      - flat-felled seams
+      - flat felled seam
       - back pockets
       - pocket flaps
       - workwear
@@ -2825,13 +2825,13 @@ files:
       - front facing
       - womens
       - female
-      - neck facing
+      - neckline facing
   - name: image_205.jpg
     labels:
       - jacket
       - windbreaker
       - long
-      - drawstringg hem
+      - drawstring hem
       - elasticated hem
       - toggles
       - zip pockets
@@ -2876,7 +2876,7 @@ files:
       - shirt
       - blouse
       - topstitched shoulder
-      - baloon sleeves
+      - balloon sleeves
       - cuff gathered
       - topstitched cuffs
       - pin hem
@@ -2885,10 +2885,10 @@ files:
       - placket topstitched
       - front gathering
       - loose fit
-      - high neck
+      - high neckline
       - gathered collar
       - button-closure collar
-      - collar stnad
+      - collar stand
   - name: image_208.webp
     labels:
       - blazer
@@ -2898,7 +2898,7 @@ files:
       - tailored
       - shoulder pads
       - lining
-      - neck facing
+      - neckline facing
       - scoop neckline
       - welt pockets
       - fuse tape
@@ -2926,7 +2926,7 @@ files:
       - placket topstitched
       - folded hem
       - buttonholes
-      - flat-felled seams
+      - flat felled seam
       - straight collar
       - topstitched collar
       - dropped shoulder
@@ -2943,7 +2943,7 @@ files:
       - back seams
       - center back seam
       - lining
-      - neck facing
+      - neckline facing
       - front facing
       - buttonholes
       - button-closure cuffs
@@ -2991,7 +2991,7 @@ files:
       - buttonholes
       - slide-in pockets
       - pin hem
-      - assymetric front
+      - asymmetric front
       - front facing
       - sleeveless
       - long
@@ -3027,7 +3027,425 @@ files:
   - name: image_218.jpg
     labels:
       - front
-      -
+      - jacket
+      - topstitched placket
+      - buttons
+      - buttonholes
+      - waistband topstitched
+      - straight collar
+      - collar topstitched
+      - 3-piece sleeve
+      - flat felled seam
+      - pockets
+      - pocket flaps
+      - pockets topstitched
+      - topstitched shoulder
+      - topstitched cuffs
+      - button-closure plackets 
+      - front yoke
+      - boxy fit
+      - male
+  - name: image_219.jpg
+    labels:
+      - jacket
+      - male
+      - straight collar
+      - collar topstitched
+      - zip
+      - zip topstitched
+      - welt pockets
+      - front
+      - waistband
+      - waistband topstitched
+      - cuffs topstitched
+      - shoulder topstitched
+      - armhole topstitched
+      - flat felled seam
+  - name: image_220.jpg
+    labels:
+        - trouser
+        - womens
+        - female
+        - front darts
+        - back darts
+        - slide-in pockets
+        - blind hem
+        - fly
+        - fly topstitched
+        - zip
+        - waistband topstitched
+        - wide leg
+        - high-waisted
+        - back
+        - front
+        - seams pressed open
+  - name: image_221.png
+    labels:
+      - dress
+      - front
+      - princess seams
+      - bodice
+      - rouleau straps
+      - gathered skirt
+      - front slit
+      - side pockets
+  - name: image_222.png
+    labels:
+      - back
+      - jacket
+      - armholes topstitched
+      - sleeve placket
+      - topstitched cuffs
+      - center back seam
+      - flat felled seam
+      - back yoke
+      - topstitched collar
+      - straight collar
+      - sleeve seams
+      - hem
+      - buttoned cuff
+  - name: image_223.jpg
+    labels:
+      - dress
+      - womens
+      - halterneck
+      - sleeveless
+      - keyhole neckline
+      - pleats
+      - fitted
+      - pleated skirt
+      - blind hem
+  - name: image_224.jpg
+    labels:
+      - blouse
+      - frills
+      - scoop neckline
+      - pin hem
+      - peplum
+      - wide sleeves
+      - gathered shoulders
+      - loose fit
+      - womens
+      - female
+  - name: image_225.jpg
+    labels:
+      - trouser
+      - chino
+      - waist tie
+      - belt loops
+      - slide-in pockets
+      - blind hem
+      - fly
+      - zip
+      - topstitched waist belt
+      - back
+      - front
+      - back darts
+  - name: image_226.jpg
+    labels:
+      - skirt
+      - drape
+      - asymmetric front
+      - midi
+      - pin hem
+      - female
+  - name: image_227.webp
+    labels:
+      - top
+      - tank top
+      - front
+      - back
+      - coverstitch
+      - neckline ribbing
+      - armhole ribbing
+      - back twist
+      - back 
+      - female
+      - womens
+      - sleeveless
+      - scoop neckline
+      - fitted
+      - coverstitch
+  - name: image_228.jpg
+    labels:
+      - wide leg
+      - trouser
+      - denim
+      - frayed hem
+      - flat felled seam
+      - fly
+      - topstitched fly
+      - stud button
+      - side belts
+      - belts topstitched
+      - belt loops
+      - slide-in pockets
+      - rivets
+      - zip
+      - jewellery pocket
+      - high-waisted
+      - female
+      - womens
+  - name: image_229.png
+    labels:
+      - front
+      - jacket
+      - welt pockets
+      - peplum
+      - loose fit
+      - cinched waist
+      - dropped shoulder
+      - wide sleeves
+      - lining
+      - blind hem
+      - funnel neckline
+      - button-closure collar
+      - female
+      - oversized
+  - name: image_230.jpg
+    labels:
+      - skirt
+      - womens
+      - denim
+      - front
+      - back
+      - maxi
+      - flat felled seam
+      - slide-in pockets
+      - jewellery pockets
+      - stud button
+      - buttonhole
+      - fly
+      - zip
+      - waistband
+      - waistband topstitched
+      - back yoke
+      - belt loops
+      - patch pockets
+      - pockets topstitched
+  - name: image_231.jpg
+    labels:
+      - jacket
+      - cropped
+      - patch pockets
+      - pocket flaps
+      - shoulder topstitched
+      - armhole topstitched
+      - ribbing neckline
+      - high neckline
+      - standing collar
+      - lining
+      - hem
+      - zip
+  - name: image_232.png
+    labels:
+      - trouser
+      - cut out
+      - waistband
+      - wide leg
+      - high-waisted
+      - womens
+      - drape
+  - name: image_233.jpg
+    labels:
+      - trouser
+      - straight
+      - front pleat
+      - fly
+      - waistband
+      - belt loops
+      -  front
+      - blind hem
+      - womens
+      - zip
+      - formal
+      - seams pressed open
+  - name: image_234.jpg
+    labels:
+      - trouser
+      - jogger
+      - wide leg
+      - coverstitch
+      - elasticated waistband
+      - sweatpants
+      - high-waisted
+      - womens
+      - female
+  - name: image_235.jpg
+    labels:
+      - blazer
+      - fitted
+      - buttons
+      - buttonholes
+      - front facing
+      - notched collar
+      - blind hem
+      - lining
+      - welt pockets
+      - tailored
+      - front
+      - back
+  - name: image_236.jpg
+    labels:
+      - jacket
+      - welt pocket
+      - slide-in pockets
+      - pocket topstitched
+      - concealed placket
+      - button closure
+      - straight collar
+      - collar topstitched
+      - armhole topstitched
+      - shoulder topstitched
+      - buttons
+      - buttonholes
+      - topstitched cuffs
+      - front
+  - name: image_237.jpg
+    labels:
+      - back
+      - top
+      - asymmetric hem
+      - ruffle
+      - pin hem
+      - concealed zip
+      - sleeveless
+      - scoop neckline
+  - name: image_238.jpg
+    labels:
+      - front
+      - blazer
+      - welt pockets
+      - front facing
+      - notched collar
+      - topstitched armhole
+      - dropped shoulder
+      - back pleat
+      - loose fit
+      - lining
+      - topstitched collar
+  - name: image_239.jpg
+    labels:
+      - trouser
+      - skinny
+      - fitted
+      - waistband
+      - belt loops
+      - slide-in pockets
+      - fly
+      - front
+      - back
+      - welt pockets
+      - back darts
+      - blind hem
+      - male
+  - name: image_240.jpg
+    labels:
+      - dress
+      - flowy
+      - rouleau
+      - sleeveless
+      - midaxi
+      - pin hem
+  - name: image_241.png
+    labels:
+      - trouser
+      - topstitched pleat
+      - waistband
+      - waistband facing
+      - slide-in pockets
+      - straight fit
+      - high-waisted
+      - blind hem
+      - womens
+      - female
+  - name: image_242.png
+    labels:
+      - jacket
+      - armhole topstitched
+      - cuff pleat
+      - buttons
+      - topstitched placket
+      - topstitched cuff
+      - topstitched shoulder
+      - boxy cut
+      - american placket
+      - straight collar
+      - topstitched collar
+      - overshirt
+      - flat felled seam
+  - name: image_243.jpg
+    labels:
+      - front
+      - back
+      - shirt
+      - straight collar
+      - poncho
+      - blind hem
+      - shirt placket
+      - concealed placket
+      - a-line
+      - side slit
+      - womens
+      - female
+  - name: image_244.jpg
+    labels:
+      - front
+      - back
+      - balloon sleeve
+      - cuff
+      - asymmetric front
+      - raglan sleeve
+      - gathered sleeve
+      - pin hem
+      - draped collar
+      - high neckline
+      - back tie
+      - tunic
+  - name: image_245.jpg
+    labels:
+      - shirt
+      - fitted
+      - princess seams
+      - american placket
+      - collar stand
+      - straight collar
+      - collar topstitched
+      - armhole topstitched
+      - topstitched cuffs
+      - topstitched shoulder
+      - folded hem
+      - front
+      - back
+      - sleeve placket
+      - shirt cuff
+      - button closure cuff
+      - back yoke
+      - womens
+      - shirt
+  - name: image_246.jpg
+    labels:
+    - top
+    - shirt
+    - short sleeve
+    - box pleat pocket
+    - pocket flap
+    - snap buttons
+    - straight collar
+    - placket
+    - male
+  - name: image_247.jpg
+    labels:
+      - skirt
+      - midi
+      - asymmetric
+      - folded hem
+      - waistband
+      - high-waisted
+  - name: image_348.jpg
+    labels:
+      - dress
+
 
 
 
