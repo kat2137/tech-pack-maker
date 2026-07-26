@@ -3,3 +3,7 @@ fibonacci.py
 
 # macOS cruft
 .DS_Store
+
+# Python
+__pycache__/
+*.pyc
