@@ -99,6 +99,7 @@ def suggest(
         elements={element} if element else on_style,
         garment_type=style.garment_type,
         fabric=_fabric(session, style_id),
+        other_fabrics=kind == KnowledgeKind.CALLOUT,
     )
 
 

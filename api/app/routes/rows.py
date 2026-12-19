@@ -26,9 +26,9 @@ from app.workspace import WorkspaceId
 
 
 def _check_links(session: DbSession, style_id: str, fields: SQLModel, workspace_id: str) -> None:
-    swatch_id = getattr(fields, "swatch_asset_id", None)
-    if swatch_id:
-        owned_asset(session, swatch_id, workspace_id)
+    for key in ("swatch_asset_id", "asset_id"):
+        if asset_id := getattr(fields, key, None):
+            owned_asset(session, asset_id, workspace_id)
     material_id = getattr(fields, "material_id", None)
     if material_id:
         material = session.get(Material, material_id)

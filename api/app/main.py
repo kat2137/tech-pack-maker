@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings
 from app.database import connect, migrate
-from app.routes import assets, assist, figures, knowledge, library, rows, styles
+from app.routes import assets, assist, drawings, figures, knowledge, library, rows, styles
 
 PAGE_POLICY = "; ".join(
     (
@@ -56,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         styles.router,
         figures.router,
         figures.detail_images,
+        drawings.router,
         assist.router,
         *rows.routers,
         knowledge.router,

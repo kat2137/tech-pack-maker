@@ -64,6 +64,14 @@ class KnowledgeKind(StrEnum):
     BOM = "bom"
 
 
+class Shows(StrEnum):
+    CLOSEUP = "closeup"
+    OPENED = "opened"
+    INSIDE = "inside"
+    ELEMENT = "element"
+    HIDDEN = "hidden"
+
+
 class Origin(StrEnum):
     WRITTEN = "written"
     EXTRACTED = "extracted"
@@ -168,11 +176,18 @@ class Figure(FigureFields, InStyle, table=True):
     outline_closed: bool = True
 
 
-class DetailFields(SQLModel):
-    view: View
-    x: Fraction
-    y: Fraction
-    radius: Annotated[float, Field(gt=0.005, le=0.6)]
+class Checked(SQLModel):
+    source: Source = Source.MANUAL
+    confirmed: bool = False
+
+
+class DetailFields(Checked):
+    view: View = View.FRONT
+    x: Fraction = 0.5
+    y: Fraction = 0.5
+    radius: Annotated[float, Field(gt=0.005, le=0.6)] = 0.5
+    asset_id: str | None = Field(default=None, foreign_key="asset.id")
+    round: bool = True
     title: Line = ""
     strokes: list[Stroke] = Field(default_factory=list, max_length=300, sa_type=JSON)
     position: int = 0
@@ -190,11 +205,6 @@ class PageFields(SQLModel):
 
 class Page(PageFields, InStyle, table=True):
     pass
-
-
-class Checked(SQLModel):
-    source: Source = Source.MANUAL
-    confirmed: bool = False
 
 
 class MaterialFields(Checked):
@@ -257,4 +267,33 @@ class KnowledgeFields(SQLModel):
 
 
 class Knowledge(KnowledgeFields, Identified, table=True):
+    workspace_id: str = Field(index=True)
+
+
+class DrawingNote(SQLModel):
+    text: Text
+    element: Slug | None = None
+    points: list[Point] = Field(default_factory=list, max_length=20)
+
+
+class DrawingMaterial(SQLModel):
+    role: MaterialRole
+    name: Name
+    placement: Line = ""
+
+
+class DrawingFields(SQLModel):
+    title: Name
+    shows: Shows
+    element: Slug | None = None
+    garment_type: Line = ""
+    source_ref: Line = ""
+    asset_id: str | None = Field(default=None, foreign_key="asset.id")
+    round: bool = False
+    strokes: list[Stroke] = Field(default_factory=list, max_length=300, sa_type=JSON)
+    callouts: list[DrawingNote] = Field(default_factory=list, max_length=50, sa_type=JSON)
+    materials: list[DrawingMaterial] = Field(default_factory=list, max_length=50, sa_type=JSON)
+
+
+class Drawing(DrawingFields, Identified, table=True):
     workspace_id: str = Field(index=True)

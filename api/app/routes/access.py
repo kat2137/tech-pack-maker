@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlmodel import Session, SQLModel, select
 
-from app.models import Asset, Collection, Style
+from app.models import Asset, Collection, Drawing, Style
 
 
 def _owned[Row: SQLModel](
@@ -25,3 +25,7 @@ def owned_collection(session: Session, collection_id: str, workspace_id: str) ->
 
 def owned_asset(session: Session, asset_id: str, workspace_id: str) -> Asset:
     return _owned(session, Asset, asset_id, workspace_id)
+
+
+def owned_drawing(session: Session, drawing_id: str, workspace_id: str) -> Drawing:
+    return _owned(session, Drawing, drawing_id, workspace_id)

@@ -17,6 +17,7 @@ from app.domain.fill import (
     filled,
     outline_closed,
     outlined,
+    squared,
 )
 from app.models import Detail, Figure, FigureFields, Material, MaterialRole, View, now
 from app.routes.access import owned_asset, owned_style
@@ -39,7 +40,7 @@ def _materials(session: DbSession, style_id: str) -> Sequence[Material]:
     ).all()
 
 
-def _find(session: DbSession, style_id: str, view: View) -> Figure | None:
+def find_figure(session: DbSession, style_id: str, view: View) -> Figure | None:
     return session.exec(
         select(Figure).where(Figure.style_id == style_id, Figure.view == view)
     ).first()
@@ -75,7 +76,7 @@ def _key(*ingredients: object) -> str:
 
 def read_detail(detail: Detail, figures: Sequence[Figure]) -> DetailRead:
     source = next((figure for figure in figures if figure.view == detail.view), None)
-    place = (detail.view, detail.x, detail.y, detail.radius)
+    place = (detail.view, detail.x, detail.y, detail.radius, detail.asset_id, detail.round)
     key = _key(*place, source and source.asset_id, source and source.crop)
     return DetailRead.model_validate({**detail.model_dump(warnings=False), "image_key": key})
 
@@ -102,7 +103,7 @@ def place_figure(
     unknown = {fill.material_id for fill in fields.fills} - {None, *(m.id for m in materials)}
     if unknown:
         raise HTTPException(404, "Material not found")
-    figure = _find(session, style_id, view) or Figure(
+    figure = find_figure(session, style_id, view) or Figure(
         style_id=style_id, view=view, asset_id=asset.id
     )
     figure.sqlmodel_update(fields.model_dump())
@@ -116,7 +117,7 @@ def place_figure(
 @router.delete("", status_code=204)
 def remove_figure(style_id: str, view: View, session: DbSession, workspace_id: WorkspaceId):
     owned_style(session, style_id, workspace_id)
-    figure = _find(session, style_id, view)
+    figure = find_figure(session, style_id, view)
     if figure:
         session.delete(figure)
         session.commit()
@@ -132,7 +133,7 @@ def figure_image(
     show_fabric: Annotated[bool, Query(alias="filled")] = True,
 ):
     owned_style(session, style_id, workspace_id)
-    figure = _find(session, style_id, view)
+    figure = find_figure(session, style_id, view)
     if figure is None:
         raise HTTPException(404, "Figure not found")
     picture = cropped(decode(files.image(figure.asset_id)), figure.crop)
@@ -149,19 +150,10 @@ def figure_image(
     return Response(encode(picture), media_type="image/png", headers=FOREVER)
 
 
-@detail_images.get("/{detail_id}/image", response_class=Response)
-def detail_image(
-    style_id: str,
-    detail_id: str,
-    session: DbSession,
-    files: StoredFiles,
-    workspace_id: WorkspaceId,
-):
-    owned_style(session, style_id, workspace_id)
-    detail = session.exec(
-        select(Detail).where(Detail.id == detail_id, Detail.style_id == style_id)
-    ).first()
-    figure = _find(session, style_id, detail.view) if detail else None
+def detail_picture(detail: Detail, figure: Figure | None, files: Files) -> bytes:
+    if detail.asset_id:
+        picture = decode(files.image(detail.asset_id))
+        return encode(picture if detail.round else squared(picture))
     if figure is None:
         raise HTTPException(404, "Close-up not found")
     picture = decode(files.image(figure.asset_id))
@@ -171,5 +163,27 @@ def detail_image(
         (crop["x"] + detail.x * crop["width"]) * width,
         (crop["y"] + detail.y * crop["height"]) * height,
     )
-    enlarged = close_up(picture, center, detail.radius * crop["width"] * width)
-    return Response(encode(enlarged), media_type="image/png", headers=FOREVER)
+    return encode(close_up(picture, center, detail.radius * crop["width"] * width))
+
+
+def find_detail(session: DbSession, style_id: str, detail_id: str) -> Detail:
+    detail = session.exec(
+        select(Detail).where(Detail.id == detail_id, Detail.style_id == style_id)
+    ).first()
+    if detail is None:
+        raise HTTPException(404, "Close-up not found")
+    return detail
+
+
+@detail_images.get("/{detail_id}/image", response_class=Response)
+def detail_image(
+    style_id: str,
+    detail_id: str,
+    session: DbSession,
+    files: StoredFiles,
+    workspace_id: WorkspaceId,
+):
+    owned_style(session, style_id, workspace_id)
+    detail = find_detail(session, style_id, detail_id)
+    picture = detail_picture(detail, find_figure(session, style_id, detail.view), files)
+    return Response(picture, media_type="image/png", headers=FOREVER)

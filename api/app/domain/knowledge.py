@@ -26,15 +26,19 @@ def rank(
     elements: set[str],
     garment_type: str,
     fabric: str,
+    other_fabrics: bool = False,
 ) -> list[Knowledge]:
+    def fits(entry: Knowledge) -> bool:
+        return not entry.fabric or _same(entry.fabric, fabric)
+
     matching = [
         entry
         for entry in entries
         if (entry.element is None or entry.element in elements)
         and (not entry.garment_type or _same(entry.garment_type, garment_type))
-        and (not entry.fabric or _same(entry.fabric, fabric))
+        and (fits(entry) or (other_fabrics and entry.garment_type))
     ]
-    return sorted(matching, key=_strength, reverse=True)
+    return sorted(matching, key=lambda entry: (fits(entry), _strength(entry)), reverse=True)
 
 
 def _strength(entry: Knowledge) -> tuple[int, bool, int]:

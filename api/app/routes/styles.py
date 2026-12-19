@@ -37,7 +37,9 @@ def _tech_pack(session: DbSession, style: Style) -> TechPack:
     measurements = rows_of(session, Measurement, style.id)
     main = main_material(materials)
     figures = session.exec(select(Figure).where(Figure.style_id == style.id)).all()
+    details = rows_of(session, Detail, style.id)
     labelled = [
+        *(("details", row, row.title) for row in details),
         *(("materials", row, row.name) for row in materials),
         *(("callouts", row, row.text) for row in callouts),
         *(("measurements", row, row.name) for row in measurements),
@@ -51,9 +53,7 @@ def _tech_pack(session: DbSession, style: Style) -> TechPack:
                 for page in rows_of(session, Page, style.id)
             ],
             "figures": [read_figure(figure, materials) for figure in figures],
-            "details": [
-                read_detail(detail, figures) for detail in rows_of(session, Detail, style.id)
-            ],
+            "details": [read_detail(detail, figures) for detail in details],
             "materials": [row.model_dump() for row in materials],
             "callouts": [row.model_dump(warnings=False) for row in callouts],
             "measurements": [

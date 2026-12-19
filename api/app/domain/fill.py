@@ -4,7 +4,9 @@ import cv2
 import numpy as np
 
 LONG_SIDE = 1600
-CLOSE_UP_SIDE = 900
+CLOSE_UP_SIDE = 1200
+PAPER = 245
+WITH_MARGIN = 1.06
 LINE_DARKNESS = 190
 OPEN_OUTLINE_SHARE = 0.2
 Image = np.ndarray
@@ -52,9 +54,24 @@ def close_up(image: Image, center: tuple[float, float], radius: float) -> Image:
     padded = cv2.copyMakeBorder(image, *[reach] * 4, cv2.BORDER_CONSTANT, value=(255, 255, 255))
     left, top = round(center[0]), round(center[1])
     part = padded[top : top + 2 * reach, left : left + 2 * reach]
-    shrinking = part.shape[0] > CLOSE_UP_SIDE
+    return _sized(part)
+
+
+def squared(image: Image) -> Image:
+    ink = cv2.findNonZero(cv2.threshold(_gray(image), PAPER, 255, cv2.THRESH_BINARY_INV)[1])
+    left, top, width, height = cv2.boundingRect(ink) if ink is not None else (0, 0, 1, 1)
+    side = round(max(width, height) * WITH_MARGIN)
+    drawing = image[top : top + height, left : left + width]
+    above, before = (side - height) // 2, (side - width) // 2
+    edges = above, side - height - above, before, side - width - before
+    square = cv2.copyMakeBorder(drawing, *edges, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+    return _sized(square)
+
+
+def _sized(square: Image) -> Image:
+    shrinking = square.shape[0] > CLOSE_UP_SIDE
     method = cv2.INTER_AREA if shrinking else cv2.INTER_CUBIC
-    return cv2.resize(part, (CLOSE_UP_SIDE, CLOSE_UP_SIDE), interpolation=method)
+    return cv2.resize(square, (CLOSE_UP_SIDE, CLOSE_UP_SIDE), interpolation=method)
 
 
 def outlined(drawing: Image) -> Image:
@@ -84,9 +101,12 @@ def filled(drawing: Image, base: Fabric | None, patches: list[Patch]) -> Image:
     return cv2.multiply(cloth, drawing, scale=1 / 255)
 
 
+def _gray(image: Image) -> Image:
+    return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+
 def _lines(drawing: Image) -> Image:
-    gray = cv2.cvtColor(drawing, cv2.COLOR_BGR2GRAY)
-    return cv2.threshold(gray, LINE_DARKNESS, 255, cv2.THRESH_BINARY_INV)[1]
+    return cv2.threshold(_gray(drawing), LINE_DARKNESS, 255, cv2.THRESH_BINARY_INV)[1]
 
 
 def _gap(drawing: Image) -> int:

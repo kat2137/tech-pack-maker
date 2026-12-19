@@ -1,18 +1,25 @@
 from datetime import datetime
+from typing import Annotated, Self
 
-from sqlmodel import SQLModel
+from pydantic import model_validator
+from sqlmodel import Field, SQLModel
 
 from app.models import (
     CalloutFields,
     CollectionFields,
     Crop,
     DetailFields,
+    DrawingFields,
     FigureFields,
+    Fraction,
     KnowledgeFields,
     MaterialFields,
     MeasurementFields,
+    Name,
     PageFields,
     PageKind,
+    Shows,
+    Slug,
     StyleFields,
     View,
 )
@@ -76,6 +83,32 @@ class NumberedMeasurement(MeasurementRead):
 
 class KnowledgeRead(KnowledgeFields):
     id: str
+
+
+class DrawingInput(DrawingFields):
+    @model_validator(mode="after")
+    def _has_something_to_show(self) -> Self:
+        if not self.asset_id and not self.strokes:
+            raise ValueError("Add an image or a drawn shape.")
+        return self
+
+
+class DrawingRead(DrawingFields):
+    id: str
+
+
+class DrawingName(SQLModel):
+    title: Name
+    shows: Shows
+    element: Slug | None = None
+
+
+class Placement(SQLModel):
+    view: View = View.FRONT
+    x: Fraction = 0.5
+    y: Fraction = 0.5
+    size: Annotated[float, Field(gt=0.01, le=1)] = 0.25
+    mirrored: bool = False
 
 
 class ImportResult(SQLModel):
