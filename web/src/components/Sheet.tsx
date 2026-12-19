@@ -13,6 +13,7 @@ import { BomTable, MeasurementsTable, needsCheck } from './tables'
 const INK = '#16191B', RULE = '#D5D9DC', LABEL = '#8A9399', TEAL = '#129C8C', HIDDEN = '#C22A2A'
 const WIDE = { aspect: 0.8, stretch: 1.18 }
 const DETAILS_BESIDE_BOM = 2
+const STILL = 2
 const LABEL_VIEW = 280
 const DEFAULT_RADIUS = 0.12, SMALLEST_RADIUS = 0.02, LARGEST_RADIUS = 0.6
 const INSIDE: View[] = ['inner_front', 'inner_back']
@@ -191,6 +192,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
   const [path, setPath] = useState<{ key: string; points: Point[] } | null>(null)
   const [bend, setBend] = useState<Bend | null>(null)
   const bent = useRef(false)
+  const pressed = useRef<Point | null>(null)
   const [cursor, setCursor] = useState<Point | null>(null)
   const [lens, setLens] = useState<{ view: View; center: Point; radius: number } | null>(null)
   const plan = planPage(page, pack)
@@ -296,16 +298,18 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
     const hit = drag && boxAt(at)
     if (drag && hit) setDrag({ ...drag, key: hit[0], target: targetIn(hit[0], at) })
   }
-  const release = () => {
-    if (bend && cursor && (cursor[0] !== bend.from[0] || cursor[1] !== bend.from[1])) { bent.current = true; setTimeout(() => { bent.current = false }); actions.onChangeStroke(bend.key, bend.index, bentPoints(cursor)) }
+  const release = (e: React.PointerEvent) => {
+    const at = pointAt(e), from = pressed.current
+    const moved = !!from && Math.hypot(at[0] - from[0], at[1] - from[1]) > STILL
+    if (bend && moved) { bent.current = true; setTimeout(() => { bent.current = false }); actions.onChangeStroke(bend.key, bend.index, bentPoints(at)) }
     if (bend) { setBend(null); setCursor(null) }
-    if (drag) actions.onMoveTip(drag.id, drag.index, drag.target)
+    if (drag && moved) { const hit = boxAt(at); actions.onMoveTip(drag.id, drag.index, hit ? targetIn(hit[0], at) : drag.target) }
     if (lens) {
       const box = views[lens.view]!
-      const radius = lens.radius / box.w
+      const radius = Math.hypot(at[0] - lens.center[0], at[1] - lens.center[1]) / box.w
       actions.onCloseUp({ view: lens.view, ...fraction(box, lens.center), radius: radius < SMALLEST_RADIUS ? DEFAULT_RADIUS : Math.min(LARGEST_RADIUS, radius) })
     }
-    setDrag(null); setLens(null)
+    setDrag(null); setLens(null); pressed.current = null
   }
   const editing = tool === 'select' || undefined
   const drawStrokes = (key: string, strokes: Stroke[], box: Rect) => strokes.map((saved, i) => {
@@ -325,7 +329,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
       <div hidden>{aspects.loaders}</div>
       <Header pack={pack} settings={settings} onSave={actions.onHeader} />
       <svg ref={svg} width={SHEET_W} height={SHEET_H} viewBox={`0 0 ${SHEET_W} ${SHEET_H}`} fontFamily={font} className={`tool-${tool}`}
-        onClick={click} onDoubleClick={finish} onPointerDown={press} onPointerMove={move} onPointerUp={release} onPointerLeave={release}>
+        onClick={click} onDoubleClick={finish} onPointerDownCapture={e => { pressed.current = pointAt(e) }} onPointerDown={press} onPointerMove={move} onPointerUp={release} onPointerLeave={release}>
         <rect x={12} y={12} width={SHEET_W - 24} height={SHEET_H - 24} fill="none" stroke={RULE} />
         {viewKeys.map(view => {
           const f = views[view]!, figure = pack.figures.find(item => item.view === view)!
