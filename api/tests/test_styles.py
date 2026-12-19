@@ -1,9 +1,10 @@
-def test_new_style_starts_with_the_four_standard_pages(style):
+def test_new_style_starts_with_the_standard_pages(style):
     assert [(page["kind"], page["views"]) for page in style["pages"]] == [
         ("flats", ["front", "back"]),
         ("construction", ["front", "back"]),
         ("internal_bom", ["inner_front", "inner_back"]),
         ("measurements", ["front", "back"]),
+        ("labels", ["front", "back"]),
     ]
 
 

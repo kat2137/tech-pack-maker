@@ -77,3 +77,55 @@ def test_very_tall_svg_stays_within_the_size_limit(upload):
     svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 10"/>'
     asset = upload(svg, "flat.svg").json()
     assert max(asset["width"], asset["height"]) == 3000
+
+
+def sheet_pdf(pages=1):
+    commands = (
+        b"1 1 1 rg 0 0 0 RG 2 w 50 50 100 150 re B "
+        b"0.8 0.1 0.1 RG 160 100 m 260 100 l S "
+        b"BT /F1 24 Tf 170 150 Td (NOTE) Tj ET"
+    )
+    kids = b" ".join(b"%d 0 R" % (4 + 2 * n) for n in range(pages))
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Count %d /Kids [%s] >>" % (pages, kids),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    for n in range(pages):
+        objects += [
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 250] /Contents %d 0 R "
+            b"/Resources << /Font << /F1 3 0 R >> >> >>" % (5 + 2 * n),
+            b"<< /Length %d >> stream\n%s\nendstream" % (len(commands), commands),
+        ]
+    body = b"%PDF-1.4\n"
+    offsets = []
+    for number, content in enumerate(objects, 1):
+        offsets.append(len(body))
+        body += b"%d 0 obj\n%s\nendobj\n" % (number, content)
+    table = b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    size = len(objects) + 1
+    tail = b"trailer << /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF" % (size, len(body))
+    return body + b"xref\n0 %d\n0000000000 65535 f \n" % size + table + tail
+
+
+def ink_right_of_the_drawing(client, asset):
+    image = Image.open(BytesIO(fetch(client, asset).content)).convert("L")
+    strip = image.crop((int(image.width * 0.54), 0, image.width, image.height))
+    return strip.getextrema()[0] < 200
+
+
+def test_arrows_and_text_can_be_removed_from_a_pdf(client):
+    def send(clean):
+        files = {"file": ("pack.pdf", sheet_pdf())}
+        return client.post("/assets", files=files, params={"clean": clean}).json()
+
+    assert ink_right_of_the_drawing(client, send(False))
+    cleaned = send(True)
+    assert not ink_right_of_the_drawing(client, cleaned)
+    assert len(cleaned["figures"]) == 1
+
+
+def test_a_page_of_a_pdf_can_be_chosen(client):
+    files = {"file": ("pack.pdf", sheet_pdf(pages=3))}
+    assert client.post("/assets", files=files, params={"page": 3}).json()["page_count"] == 3
+    assert client.post("/assets", files=files, params={"page": 4}).status_code == 422
