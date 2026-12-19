@@ -145,6 +145,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/styles/{style_id}/details/{detail_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail Image */
+        get: operations["detail_image_api_styles__style_id__details__detail_id__image_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/measurements/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Estimate Measurements */
+        post: operations["estimate_measurements_api_styles__style_id__measurements_estimate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/materials/assume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assume Materials */
+        post: operations["assume_materials_api_styles__style_id__materials_assume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/styles/{style_id}/pages": {
         parameters: {
             query?: never;
@@ -210,6 +261,41 @@ export interface paths {
         post?: never;
         /** Delete Materials */
         delete: operations["delete_materials_api_styles__style_id__materials__row_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Details */
+        post: operations["add_details_api_styles__style_id__details_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/details/{row_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Details */
+        put: operations["update_details_api_styles__style_id__details__row_id__put"];
+        post?: never;
+        /** Delete Details */
+        delete: operations["delete_details_api_styles__style_id__details__row_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -391,6 +477,11 @@ export interface components {
              * @default []
              */
             figures: components["schemas"]["Crop"][];
+            /**
+             * Page Count
+             * @default 1
+             */
+            page_count: number;
         };
         /** Body_upload_api_assets_post */
         Body_upload_api_assets_post: {
@@ -423,6 +514,8 @@ export interface components {
              * @default false
              */
             internal: boolean;
+            /** Material Id */
+            material_id?: string | null;
             /**
              * Position
              * @default 0
@@ -452,6 +545,8 @@ export interface components {
              * @default false
              */
             internal: boolean;
+            /** Material Id */
+            material_id?: string | null;
             /**
              * Position
              * @default 0
@@ -493,6 +588,78 @@ export interface components {
             /** Height */
             height: number;
         };
+        /** DetailFields */
+        DetailFields: {
+            view: components["schemas"]["View"];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Radius */
+            radius: number;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /**
+             * Position
+             * @default 0
+             */
+            position: number;
+        };
+        /** DetailRead */
+        DetailRead: {
+            view: components["schemas"]["View"];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Radius */
+            radius: number;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /**
+             * Position
+             * @default 0
+             */
+            position: number;
+            /** Id */
+            id: string;
+            /** Image Key */
+            image_key: string;
+        };
+        /** DetailRow */
+        DetailRow: {
+            view: components["schemas"]["View"];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Radius */
+            radius: number;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /**
+             * Position
+             * @default 0
+             */
+            position: number;
+            /** Id */
+            id: string;
+        };
         /** DimensionLine */
         DimensionLine: {
             view: components["schemas"]["View"];
@@ -506,6 +673,13 @@ export interface components {
             crop?: components["schemas"]["Crop"] | null;
             /** Fills */
             fills?: components["schemas"]["Fill"][];
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /**
+             * Outline Only
+             * @default false
+             */
+            outline_only: boolean;
         };
         /** FigureRead */
         FigureRead: {
@@ -514,6 +688,13 @@ export interface components {
             crop?: components["schemas"]["Crop"] | null;
             /** Fills */
             fills?: components["schemas"]["Fill"][];
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /**
+             * Outline Only
+             * @default false
+             */
+            outline_only: boolean;
             view: components["schemas"]["View"];
             /** Outline Closed */
             outline_closed: boolean;
@@ -664,6 +845,16 @@ export interface components {
              */
             unit: string;
             /**
+             * Size
+             * @default
+             */
+            size: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
              * Position
              * @default 0
              */
@@ -712,6 +903,16 @@ export interface components {
              * @default
              */
             unit: string;
+            /**
+             * Size
+             * @default
+             */
+            size: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
             /**
              * Position
              * @default 0
@@ -832,7 +1033,7 @@ export interface components {
          * PageKind
          * @enum {string}
          */
-        PageKind: "flats" | "construction" | "internal_bom" | "measurements" | "grading" | "labels" | "packaging" | "artwork" | "colorways" | "fit_comments" | "blank";
+        PageKind: "flats" | "construction" | "internal_bom" | "details" | "measurements" | "grading" | "labels" | "packaging" | "artwork" | "colorways" | "fit_comments" | "blank";
         /** PageRead */
         PageRead: {
             kind: components["schemas"]["PageKind"];
@@ -879,6 +1080,23 @@ export interface components {
          * @enum {string}
          */
         Source: "observed" | "inferred" | "manual";
+        /** Stroke */
+        Stroke: {
+            /** @default line */
+            kind: components["schemas"]["StrokeKind"];
+            /** Points */
+            points: components["schemas"]["Point"][];
+            /**
+             * Curved
+             * @default false
+             */
+            curved: boolean;
+        };
+        /**
+         * StrokeKind
+         * @enum {string}
+         */
+        StrokeKind: "line" | "stitch" | "hidden";
         /** StyleCard */
         StyleCard: {
             /** Name */
@@ -1014,6 +1232,8 @@ export interface components {
             /** Y */
             y: number;
             view: components["schemas"]["View"];
+            /** Detail Id */
+            detail_id?: string | null;
         };
         /** TechPack */
         TechPack: {
@@ -1084,6 +1304,8 @@ export interface components {
             pages: components["schemas"]["PageWithViews"][];
             /** Figures */
             figures: components["schemas"]["FigureRead"][];
+            /** Details */
+            details: components["schemas"]["DetailRead"][];
             /** Materials */
             materials: components["schemas"]["MaterialRead"][];
             /** Callouts */
@@ -1204,7 +1426,10 @@ export interface operations {
     };
     upload_api_assets_post: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                clean?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1510,6 +1735,100 @@ export interface operations {
             };
         };
     };
+    detail_image_api_styles__style_id__details__detail_id__image_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+                detail_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estimate_measurements_api_styles__style_id__measurements_estimate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assume_materials_api_styles__style_id__materials_assume_post: {
+        parameters: {
+            query?: {
+                role?: components["schemas"]["MaterialRole"] | null;
+            };
+            header?: never;
+            path: {
+                style_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_pages_api_styles__style_id__pages_post: {
         parameters: {
             query?: never;
@@ -1683,6 +2002,107 @@ export interface operations {
         };
     };
     delete_materials_api_styles__style_id__materials__row_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_details_api_styles__style_id__details_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetailFields"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_details_api_styles__style_id__details__row_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetailFields"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_details_api_styles__style_id__details__row_id__delete: {
         parameters: {
             query?: never;
             header?: never;
