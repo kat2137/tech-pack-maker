@@ -1,6 +1,5 @@
 import json
 import sys
-from ctypes import c_uint
 from io import BytesIO
 from pathlib import Path
 
@@ -10,25 +9,6 @@ import pypdfium2.raw as raw
 from PIL import Image
 
 HERE = Path(__file__).parent
-ARROW_RED = (157, 43, 43)
-FRAME_OLIVE = (150, 139, 110)
-ANNOTATION_COLORS = {ARROW_RED, FRAME_OLIVE}
-LINING_PINK = (255, 173, 173)
-
-
-def clean_flats(pdf: Path) -> dict[int, bytes]:
-    source = pypdfium2.PdfDocument(pdf)
-
-    def extract(index: int) -> bytes:
-        page = source[index]
-        for item in list(page.get_objects(max_depth=1)):
-            if is_annotation(item):
-                page.remove_obj(item)
-            elif item.type == raw.FPDF_PAGEOBJ_PATH and fill_color(item) == LINING_PINK:
-                raw.FPDFPageObj_SetFillColor(item, 255, 255, 255, 255)
-        return as_png(page.render(scale=5).to_pil())
-
-    return {index + 1: extract(index) for index in range(len(source))}
 
 
 def swatches(pdf: Path, page_number: int) -> list[bytes]:
@@ -44,29 +24,8 @@ def as_png(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def is_annotation(item: pypdfium2.PdfObject) -> bool:
-    if item.type != raw.FPDF_PAGEOBJ_PATH:
-        return True
-    return bool({stroke_color(item), fill_color(item)} & ANNOTATION_COLORS)
-
-
-def stroke_color(item: pypdfium2.PdfObject) -> tuple[int, ...]:
-    return read_color(raw.FPDFPageObj_GetStrokeColor, item)
-
-
-def fill_color(item: pypdfium2.PdfObject) -> tuple[int, ...]:
-    return read_color(raw.FPDFPageObj_GetFillColor, item)
-
-
-def read_color(getter, item: pypdfium2.PdfObject) -> tuple[int, ...]:
-    channels = [c_uint() for _ in range(4)]
-    getter(item, *channels)
-    return tuple(channel.value for channel in channels[:3])
-
-
 def main(pdf: Path, api_url: str = "http://localhost:8000/api") -> None:
     pack = json.loads((HERE / "trench.json").read_text())
-    pages = clean_flats(pdf)
     with httpx.Client(base_url=api_url, timeout=60) as api:
 
         def send(method: str, url: str, **content) -> dict:
@@ -76,10 +35,14 @@ def main(pdf: Path, api_url: str = "http://localhost:8000/api") -> None:
 
         style_id = send("POST", "/styles", json=pack["style"])["id"]
         used_pages = {figure["page"] for figure in pack["figures"].values()}
+        source = pdf.read_bytes()
         images = {
-            number: send("POST", "/assets", files={"file": (f"{pdf.stem}.png", pages[number])})[
-                "id"
-            ]
+            number: send(
+                "POST",
+                "/assets",
+                params={"page": number, "clean": True},
+                files={"file": (pdf.name, source)},
+            )["id"]
             for number in used_pages
         }
         for view, figure in pack["figures"].items():

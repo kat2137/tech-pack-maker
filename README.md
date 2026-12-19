@@ -54,6 +54,8 @@ Tests: `uv run pytest` in `api`, `npm test` in `web`.
 | `app/schemas.py` | What the API sends back |
 | `app/domain/images.py` | Turns PNG, JPEG, PDF and SVG into one clean PNG |
 | `app/domain/fill.py` | Fills a flat with a colour or fabric photo |
+| `app/domain/pdf.py` | Takes arrows and text off a finished tech pack PDF |
+| `app/domain/measuring.py` | Estimates cm from one known measurement |
 | `app/domain/figures.py` | Finds front and back in one image |
 | `app/domain/checks.py` | Decides which values need a human check |
 | `app/domain/knowledge.py` | Finds and ranks descriptions and BOM items |
@@ -70,10 +72,11 @@ which tech pack a row belongs to.
 | `collection` | A group of tech packs |
 | `style` | One tech pack: the header fields |
 | `asset` | One uploaded image. The file is in `data/files`, the row holds its size and owner |
-| `figure` | Which image is the front, back, inner front or inner back, its crop and its contrast areas |
+| `figure` | Which image is the front, back, inner front or inner back, its crop, contrast areas and lines drawn on top |
+| `detail` | One round close-up: where it is cut from, and the lines drawn on top |
 | `page` | One page: its type, title and order |
 | `material` | One BOM line. The `main` line also fills the garment and the header's main fabric |
-| `callout` | One description and the points its arrows touch |
+| `callout` | One description, or one label, and the points its arrows touch |
 | `measurement` | One dimension, its tolerance and its lines |
 | `knowledge` | One reusable description or BOM item |
 

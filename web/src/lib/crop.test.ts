@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
-import { cropBetween, placeUpload, WHOLE } from './crop'
+import { cropBetween, placeUpload, WHOLE, withoutAsset } from './crop'
 import type { Asset } from './types'
 
-const asset = (id: string, figures: Asset['figures']): Asset => ({ id, figures, original_name: id, width: 10, height: 10 })
+const asset = (id: string, figures: Asset['figures']): Asset => ({ id, figures, original_name: id, width: 10, height: 10, page_count: 1 })
 const left = { x: 0, y: 0, width: 0.4, height: 1 }
 const right = { x: 0.5, y: 0, width: 0.4, height: 1 }
 
@@ -26,4 +26,10 @@ test('a selection can be dragged in any direction and stays on the image', () =>
 
 test('a click is not a selection', () => {
   expect(cropBetween([0.5, 0.5], [0.505, 0.5])).toBeNull()
+})
+
+test('choosing another PDF page clears both views cut from the old page', () => {
+  const other = { asset: asset('b', []), crop: WHOLE }
+  const placed = { ...placeUpload({}, 'front', asset('a', [left, right])), inner_front: other }
+  expect(withoutAsset(placed, 'a')).toEqual({ inner_front: other })
 })

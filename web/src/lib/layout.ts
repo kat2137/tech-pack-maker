@@ -1,5 +1,3 @@
-import type { Target, View } from './types'
-
 export const SHEET_W = 1040
 export const SHEET_H = 735
 
@@ -11,8 +9,9 @@ const PASSES = 8
 export interface Rect { x: number; y: number; w: number; h: number }
 export type Point = [number, number]
 export interface Arrow { start: Point; tip: Point; target: number }
-export type Figures = Partial<Record<View, Rect>>
-export interface LabelInput { id: string; text: string; targets: Target[] }
+export type Figures = Partial<Record<string, Rect>>
+export interface Aim { view: string; x: number; y: number }
+export interface LabelInput { id: string; text: string; targets: Aim[] }
 export interface LabelStyle { charWidth: number; lineHeight: number }
 export interface Placed {
   id: string
@@ -33,7 +32,7 @@ export function wrap(text: string, limit: number): string[] {
   }, [])
 }
 
-export function fitPair(area: Rect, maxWidth: number, aspects: Partial<Record<View, number>>, views: View[]): Figures {
+export function fitPair(area: Rect, maxWidth: number, aspects: Partial<Record<string, number>>, views: string[]): Figures {
   const known = views.filter(view => aspects[view])
   const height = Math.min(area.h, ...known.map(view => maxWidth / aspects[view]!))
   const columns = (area.w - views.length * maxWidth) / (views.length + 1)
@@ -45,6 +44,23 @@ export function fitPair(area: Rect, maxWidth: number, aspects: Partial<Record<Vi
   }))
 }
 
+const TITLE_ROOM = 34
+const ROW_GAP = 12
+const LARGEST_CIRCLE = 260
+const CIRCLE_SHARE = 0.44
+
+export function detailGrid(area: Rect, count: number, perRow: number): { area: Rect; circles: Rect[] }[] {
+  const rows = Math.ceil(count / perRow)
+  const height = (area.h - (rows - 1) * ROW_GAP) / rows
+  const size = Math.min(height - TITLE_ROOM, LARGEST_CIRCLE, (area.w * CIRCLE_SHARE) / perRow)
+  return Array.from({ length: rows }, (_, r) => {
+    const row: Rect = { x: area.x, y: area.y + r * (height + ROW_GAP), w: area.w, h: height }
+    const inRow = Math.min(perRow, count - r * perRow)
+    const space = (area.w - inRow * size) / (inRow + 1)
+    return { area: row, circles: Array.from({ length: inRow }, (_, i) => ({ x: area.x + space + i * (size + space), y: row.y + (height - TITLE_ROOM - size) / 2, w: size, h: size })) }
+  })
+}
+
 export function arrowsCross(a: Pick<Arrow, 'start' | 'tip'>, b: Pick<Arrow, 'start' | 'tip'>): boolean {
   const turn = (p: Point, q: Point, r: Point) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
   return turn(a.start, a.tip, b.start) * turn(a.start, a.tip, b.tip) < 0 && turn(b.start, b.tip, a.start) * turn(b.start, b.tip, a.tip) < 0
@@ -53,7 +69,7 @@ export function arrowsCross(a: Pick<Arrow, 'start' | 'tip'>, b: Pick<Arrow, 'sta
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
 
 function columnsAround(figures: Figures, area: Rect): { columns: Column[]; split: number } {
-  const [first, second = first] = Object.values(figures).sort((a, b) => a.x - b.x)
+  const [first, second = first] = (Object.values(figures) as Rect[]).sort((a, b) => a.x - b.x)
   const right = area.x + area.w
   const middle = first === second ? right : second.x
   return {
@@ -66,7 +82,7 @@ function columnsAround(figures: Figures, area: Rect): { columns: Column[]; split
   }
 }
 
-function columnFor(tips: Item['tips'], figures: Figures, targets: Target[]): number {
+function columnFor(tips: Item['tips'], figures: Figures, targets: Aim[]): number {
   const sides = new Set(tips.map(t => t.side))
   if (sides.size > 1) return 1
   const across = mean(tips.map(t => targets[t.target].x))

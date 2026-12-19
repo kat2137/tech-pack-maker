@@ -40,3 +40,6 @@ const RailIcon = ({ children }: { children: React.ReactNode }) => (
 export const PointerIcon = () => <RailIcon><path d="M4 3 L14 9 L9.5 10.2 L7.5 14.5 Z" /></RailIcon>
 export const ArrowIcon = () => <RailIcon><path d="M3 15 L14 4 M8 4 H14 V10" /></RailIcon>
 export const FabricIcon = () => <RailIcon><path d="M3 3 H15 V15 H3 Z M3 9 L9 3 M3 15 L15 3 M9 15 L15 9" /></RailIcon>
+export const PenIcon = () => <RailIcon><path d="M3 15 L4 11.5 L12.5 3 L15 5.5 L6.5 14 Z M10.8 4.7 L13.3 7.2" /></RailIcon>
+export const LensIcon = () => <RailIcon><circle cx="8" cy="8" r="4.8" /><path d="M11.6 11.6 L15.5 15.5 M8 6 V10 M6 8 H10" /></RailIcon>
+export const RulerIcon = () => <RailIcon><path d="M2.5 9 H15.5 M5 6.5 L2.5 9 L5 11.5 M13 6.5 L15.5 9 L13 11.5" /></RailIcon>

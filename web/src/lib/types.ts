@@ -2,10 +2,10 @@ import type { components } from './schema'
 
 type Schemas = components['schemas']
 
-export type TechPack = Omit<Schemas['TechPack'], 'callouts' | 'figures'> & { callouts: Callout[]; figures: Figure[] }
+export type TechPack = Omit<Schemas['TechPack'], 'callouts' | 'figures' | 'details' | 'measurements'> & { callouts: Callout[]; figures: Figure[]; details: Detail[]; measurements: Measurement[] }
 export type StyleCard = Schemas['StyleCard']
 export type StyleFields = Schemas['StyleFields']
-export type Figure = Required<Schemas['FigureRead']>
+export type Figure = Omit<Required<Schemas['FigureRead']>, 'strokes'> & { strokes: Stroke[] }
 export type FigureFields = Schemas['FigureFields']
 export type Crop = Schemas['Crop']
 export type Material = Schemas['MaterialRead']
@@ -13,6 +13,12 @@ export type MaterialFields = Schemas['MaterialFields']
 export type Callout = Required<Schemas['CalloutRead']>
 export type CalloutFields = Schemas['CalloutFields']
 export type Target = Schemas['Target']
+export type Stroke = Required<Schemas['Stroke']>
+export type StrokeKind = Schemas['StrokeKind']
+export type Detail = Omit<Required<Schemas['DetailRead']>, 'strokes'> & { strokes: Stroke[] }
+export type DetailFields = Schemas['DetailFields']
+export type Measurement = Required<Schemas['NumberedMeasurement']>
+export type MeasurementFields = Schemas['MeasurementFields']
 export type Page = Schemas['PageWithViews']
 export type PageFields = Schemas['PageFields']
 export type PageKind = Schemas['PageKind']

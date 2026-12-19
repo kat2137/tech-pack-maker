@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { UploadArrow } from '../components/icons'
 import { TopBar } from '../components/TopBar'
 import { api, assetUrl } from '../lib/api'
-import { cropBetween, placeUpload, type Placements } from '../lib/crop'
+import { cropBetween, placeUpload, withoutAsset, type PdfChoice, type Placements } from '../lib/crop'
 import { ACCEPT } from '../lib/files'
 import { VIEW_LABELS } from '../lib/pages'
 import type { Asset, Collection, Crop, Options, View } from '../lib/types'
@@ -62,9 +62,10 @@ export function Upload({ initialFile, initialCollection, collections, options, o
     setBusy(kind); setError('')
     try { await work() } catch (problem) { setError((problem as Error).message) } finally { setBusy('') }
   }
-  const load = (file: File, into: View) => attempt('upload', async () => {
-    const asset = await api.upload(file)
-    setPlacements(p => placeUpload(p, into, asset))
+  const load = (file: File, into: View, choice: Omit<PdfChoice, 'file'> = { page: 1, clean: true }) => attempt('upload', async () => {
+    const pdf = /\.pdf$/i.test(file.name) ? { file, ...choice } : undefined
+    const asset = await api.upload(file, pdf)
+    setPlacements(p => placeUpload(withoutAsset(p, p[into]?.asset.id), into, asset, pdf))
     setView(into)
   })
   useEffect(() => {
@@ -118,10 +119,20 @@ export function Upload({ initialFile, initialCollection, collections, options, o
               onDrop={e => { e.preventDefault(); setHot(false); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0], view) }}>
               <UploadArrow size={56} />
               <div style={{ fontSize: 17, fontWeight: 600 }}>{busy === 'upload' ? 'Uploading…' : `Drop the ${VIEW_LABELS[view].toLowerCase()} view here`}</div>
-              <div className="muted">A clean line drawing works best: no arrows or text. For PDFs, the first page is used.</div>
+              <div className="muted">Line drawings work best. For a finished tech pack PDF, choose the page and its arrows and text are removed.</div>
               <span className="btn sec" style={{ marginTop: 6 }}>Browse files</span>
               <input type="file" hidden accept={ACCEPT} onChange={e => e.target.files?.[0] && load(e.target.files[0], view)} />
             </label>
+          )}
+          {current?.pdf && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <span className="chip outline mono" style={{ height: 30, gap: 12 }}>
+                <button disabled={!!busy || current.pdf.page <= 1} aria-label="Previous page" onClick={() => load(current.pdf!.file, view, { ...current.pdf!, page: current.pdf!.page - 1 })}>‹</button>PDF page {current.pdf.page} of {current.asset.page_count}
+                <button disabled={!!busy || current.pdf.page >= current.asset.page_count} aria-label="Next page" onClick={() => load(current.pdf!.file, view, { ...current.pdf!, page: current.pdf!.page + 1 })}>›</button>
+              </span>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={current.pdf.clean} disabled={!!busy} onChange={e => load(current.pdf!.file, view, { ...current.pdf!, clean: e.target.checked })} />Remove arrows and text</label>
+              {busy === 'upload' && <span className="muted">Reading the page…</span>}
+            </div>
           )}
           {error && <div className="problem">{error}</div>}
           <div style={{ display: 'flex', gap: 12 }}>

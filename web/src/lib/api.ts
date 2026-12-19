@@ -1,5 +1,5 @@
 import type {
-  Asset, CalloutFields, Collection, Figure, FigureFields, Knowledge, MaterialFields, Options, PageFields, StyleCard, StyleFields, TechPack, View,
+  Asset, CalloutFields, Collection, Figure, DetailFields, FigureFields, Knowledge, MaterialFields, Material, MeasurementFields, Options, PageFields, StyleCard, StyleFields, TechPack, View,
 } from './types'
 
 const OFFLINE = 'The server is not answering. Check that it is still running in the terminal.'
@@ -21,7 +21,7 @@ async function reason(response: Response): Promise<string> {
   return Array.isArray(detail) ? detail.map(item => item.msg).join('. ') : OFFLINE
 }
 
-export interface RowFields { materials: MaterialFields; callouts: CalloutFields; measurements: object; pages: PageFields }
+export interface RowFields { materials: MaterialFields; callouts: CalloutFields; measurements: MeasurementFields; pages: PageFields; details: DetailFields }
 export type RowKind = keyof RowFields
 
 export const api = {
@@ -33,18 +33,21 @@ export const api = {
   addStyle: (fields: Partial<StyleFields> & { name: string }) => call<TechPack>('POST', '/styles', fields),
   saveStyle: (id: string, fields: StyleFields) => call<TechPack>('PUT', `/styles/${id}`, fields),
   deleteStyle: (id: string) => call<void>('DELETE', `/styles/${id}`),
-  upload: (file: File) => {
+  upload: (file: File, options: { page?: number; clean?: boolean } = {}) => {
     const form = new FormData()
     form.append('file', file)
-    return call<Asset>('POST', '/assets', form)
+    return call<Asset>('POST', `/assets?page=${options.page ?? 1}&clean=${options.clean ?? false}`, form)
   },
   placeFigure: (id: string, view: View, fields: Partial<FigureFields> & { asset_id: string }) => call<Figure>('PUT', `/styles/${id}/figures/${view}`, fields),
   addRow: <K extends RowKind>(id: string, kind: K, fields: Partial<RowFields[K]>) => call<RowFields[K] & { id: string }>('POST', `/styles/${id}/${kind}`, fields),
   saveRow: <K extends RowKind>(id: string, kind: K, row: RowFields[K] & { id: string }) => call<RowFields[K] & { id: string }>('PUT', `/styles/${id}/${kind}/${row.id}`, row),
   deleteRow: (id: string, kind: RowKind, rowId: string) => call<void>('DELETE', `/styles/${id}/${kind}/${rowId}`),
+  estimate: (id: string) => call<unknown>('POST', `/styles/${id}/measurements/estimate`),
+  assumeMaterials: (id: string, role?: Material['role']) => call<Material[]>('POST', `/styles/${id}/materials/assume${role ? `?role=${role}` : ''}`),
   suggestions: (id: string, element: string) => call<Knowledge[]>('GET', `/styles/${id}/suggestions?kind=callout&element=${encodeURIComponent(element)}`),
 }
 
 export const assetUrl = (assetId: string) => `/api/assets/${assetId}/image`
+export const detailUrl = (styleId: string, detail: { id: string; image_key: string }) => `/api/styles/${styleId}/details/${detail.id}/image?key=${detail.image_key}`
 export const figureUrl = (styleId: string, figure: Pick<Figure, 'view' | 'image_key'>, filled: boolean) =>
   `/api/styles/${styleId}/figures/${figure.view}/image?filled=${filled}&key=${figure.image_key}`

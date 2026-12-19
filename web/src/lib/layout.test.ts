@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import trench from '../../../api/scripts/trench.json'
 import { arrowGeometry, arrowsCross, fitPair, placeCallouts, wrap, type LabelInput, type Rect } from './layout'
-import type { View } from './types'
+type View = 'front' | 'back' | 'inner_front' | 'inner_back'
 
 const AREA: Rect = { x: 24, y: 140, w: 992, h: 560 }
 const STYLE = { charWidth: 6.3, lineHeight: 15 }

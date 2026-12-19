@@ -410,67 +410,308 @@
  "measurements": [
   {
    "name": "Front lapel depth",
-   "tolerance_cm": 1
+   "tolerance_cm": 1,
+   "lines": [
+    {
+     "view": "front",
+     "points": [
+      {
+       "x": 0.555,
+       "y": 0.048
+      },
+      {
+       "x": 0.571,
+       "y": 0.982
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Front chest width",
-   "tolerance_cm": 1
+   "tolerance_cm": 1,
+   "lines": [
+    {
+     "view": "front",
+     "points": [
+      {
+       "x": 0.307,
+       "y": 0.216
+      },
+      {
+       "x": 0.712,
+       "y": 0.216
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Full sleeve length",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": [
+    {
+     "view": "front",
+     "points": [
+      {
+       "x": 0.271,
+       "y": 0.1
+      },
+      {
+       "x": 0.135,
+       "y": 0.261
+      },
+      {
+       "x": 0.071,
+       "y": 0.481
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Back depth",
-   "tolerance_cm": 1
+   "tolerance_cm": 1,
+   "lines": [
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.496,
+       "y": 0.073
+      },
+      {
+       "x": 0.496,
+       "y": 0.655
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Shoulder width",
-   "tolerance_cm": 1
+   "tolerance_cm": 1,
+   "lines": [
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.303,
+       "y": 0.153
+      },
+      {
+       "x": 0.706,
+       "y": 0.153
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Shoulder from sleeve to collar stand",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": [
+    {
+     "view": "front",
+     "points": [
+      {
+       "x": 0.607,
+       "y": 0.067
+      },
+      {
+       "x": 0.752,
+       "y": 0.089
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Side seam",
-   "tolerance_cm": 1
+   "tolerance_cm": 1,
+   "lines": [
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.283,
+       "y": 0.243
+      },
+      {
+       "x": 0.343,
+       "y": 0.354
+      },
+      {
+       "x": 0.082,
+       "y": 0.933
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Back slit",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": [
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.496,
+       "y": 0.664
+      },
+      {
+       "x": 0.529,
+       "y": 0.966
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Back collar",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": [
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.5,
+       "y": 0.015
+      },
+      {
+       "x": 0.5,
+       "y": 0.064
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Epaulette length",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": [
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.653,
+       "y": 0.029
+      },
+      {
+       "x": 0.742,
+       "y": 0.099
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Cuff thickness",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": [
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.859,
+       "y": 0.511
+      },
+      {
+       "x": 0.984,
+       "y": 0.509
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Pocket opening",
-   "tolerance_cm": null
+   "tolerance_cm": null,
+   "lines": [
+    {
+     "view": "front",
+     "points": [
+      {
+       "x": 0.631,
+       "y": 0.433
+      },
+      {
+       "x": 0.724,
+       "y": 0.436
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Half waist",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": [
+    {
+     "view": "front",
+     "points": [
+      {
+       "x": 0.339,
+       "y": 0.311
+      },
+      {
+       "x": 0.663,
+       "y": 0.315
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Collar from lapel to side seam",
-   "tolerance_cm": 0.5
+   "tolerance_cm": 0.5,
+   "lines": []
   },
   {
    "name": "Hem from front lapel to back slit",
-   "tolerance_cm": 1
+   "tolerance_cm": 1,
+   "lines": [
+    {
+     "view": "front",
+     "points": [
+      {
+       "x": 0.047,
+       "y": 0.951
+      },
+      {
+       "x": 0.295,
+       "y": 0.998
+      },
+      {
+       "x": 0.559,
+       "y": 0.982
+      }
+     ]
+    },
+    {
+     "view": "back",
+     "points": [
+      {
+       "x": 0.061,
+       "y": 0.961
+      },
+      {
+       "x": 0.267,
+       "y": 1
+      },
+      {
+       "x": 0.476,
+       "y": 0.973
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "Belt length",
-   "tolerance_cm": 1
+   "tolerance_cm": 1,
+   "lines": []
   }
  ]
 }
