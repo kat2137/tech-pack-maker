@@ -1,12 +1,14 @@
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Body, HTTPException
 from sqlmodel import select
 
 from app.database import DbSession
-from app.domain.knowledge import learn_from, main_material, rank
+from app.domain.knowledge import identity, learn_from, main_material, rank
 from app.models import Callout, Knowledge, KnowledgeFields, KnowledgeKind, Material
 from app.routes.access import owned_style
 from app.routes.styles import rows_of
-from app.schemas import KnowledgeRead
+from app.schemas import ImportResult, KnowledgeRead
 from app.workspace import WorkspaceId
 
 router = APIRouter(tags=["knowledge"])
@@ -44,6 +46,26 @@ def add_knowledge(fields: KnowledgeFields, session: DbSession, workspace_id: Wor
     session.add(entry)
     session.commit()
     return entry
+
+
+@router.post("/knowledge/import", response_model=ImportResult)
+def import_knowledge(
+    incoming: Annotated[list[KnowledgeFields], Body(max_length=5000)],
+    session: DbSession,
+    workspace_id: WorkspaceId,
+):
+    known = {identity(entry): entry for entry in _entries(session, workspace_id)}
+    wanted = {identity(fields): fields for fields in incoming}
+    new = [fields for key, fields in wanted.items() if key not in known]
+    matches = [(known[key], fields) for key, fields in wanted.items() if key in known]
+    unreviewed = [(entry, fields) for entry, fields in matches if not entry.reviewed]
+    for entry, fields in unreviewed:
+        entry.sqlmodel_update(fields.model_dump())
+    session.add_all(Knowledge(**fields.model_dump(), workspace_id=workspace_id) for fields in new)
+    session.commit()
+    return ImportResult(
+        added=len(new), updated=len(unreviewed), kept=len(matches) - len(unreviewed)
+    )
 
 
 @router.put("/knowledge/{entry_id}", response_model=KnowledgeRead)

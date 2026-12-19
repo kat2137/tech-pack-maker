@@ -58,6 +58,12 @@ class KnowledgeRead(KnowledgeFields):
     id: str
 
 
+class ImportResult(SQLModel):
+    added: int
+    updated: int
+    kept: int
+
+
 class ToConfirm(SQLModel):
     collection: str
     id: str

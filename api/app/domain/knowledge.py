@@ -37,9 +37,18 @@ def rank(
     return sorted(matching, key=_strength, reverse=True)
 
 
-def _strength(entry: Knowledge) -> tuple[int, bool]:
+def _strength(entry: Knowledge) -> tuple[int, bool, int]:
     specificity = sum(map(bool, (entry.element, entry.garment_type, entry.fabric)))
-    return specificity, entry.reviewed
+    return specificity, entry.reviewed, entry.seen_in
+
+
+def identity(entry: KnowledgeFields) -> tuple[str, str | None, str, str]:
+    return (
+        entry.kind,
+        entry.element,
+        (entry.garment_type or "").casefold(),
+        entry.text.casefold(),
+    )
 
 
 def learn_from(

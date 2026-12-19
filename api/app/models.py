@@ -200,6 +200,7 @@ class KnowledgeFields(SQLModel):
     placement: Line = ""
     origin: Origin = Origin.WRITTEN
     source_ref: Line = ""
+    seen_in: Annotated[int, Field(ge=1)] = 1
     reviewed: bool = False
 
 

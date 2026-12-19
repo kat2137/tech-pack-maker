@@ -19,6 +19,19 @@ cd api
 uv run python scripts/load_trench.py "/path/to/Pack_Suede_Trench.pdf"
 ```
 
+Import the descriptions extracted from saved tech packs. Running it again is safe: entries you
+reviewed are never changed.
+
+```
+uv run python scripts/import_knowledge.py
+```
+
+Remove everything that came only from one pack:
+
+```
+uv run python scripts/forget_pack.py "Pack"
+```
+
 Run the tests with `uv run pytest`.
 
 ## What happens when the browser asks for something
@@ -85,4 +98,4 @@ Required before anyone else uses it:
 - Deleting a style must also delete its images. Today the files stay in `data/files`.
 - `uv run --with pip-audit pip-audit` on every change, to catch libraries with known holes.
 
-`scripts/trench.json` holds a client's construction notes. Keep the repo private.
+`scripts/trench.json` and `scripts/knowledge_from_packs.json` hold clients' construction notes. Keep the repo private.
