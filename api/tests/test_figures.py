@@ -172,3 +172,8 @@ def test_a_thin_line_beside_the_garment_is_not_a_figure(upload):
 def test_garments_that_almost_touch_are_still_split(upload):
     close = drawing((400, 800), ((50, 50, 390, 350), (402, 50, 750, 350)))
     assert len(upload(close).json()["figures"]) == 2
+
+
+def test_small_garments_inside_a_page_frame_are_found(upload):
+    boxes = ((5, 5, 1195, 795), (400, 200, 560, 600), (700, 200, 860, 600))
+    assert len(upload(drawing((800, 1200), boxes)).json()["figures"]) == 2
