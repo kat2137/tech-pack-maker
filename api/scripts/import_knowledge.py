@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 import httpx
@@ -41,4 +42,7 @@ def _upload(api: httpx.Client, path: Path) -> str:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except httpx.ConnectError:
+        sys.exit("The app is not running. Start it in another terminal tab, then try again.")

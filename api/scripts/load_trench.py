@@ -62,4 +62,7 @@ def main(pdf: Path, api_url: str = "http://localhost:8000/api") -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), *sys.argv[2:3])
+    try:
+        main(Path(sys.argv[1]), *sys.argv[2:3])
+    except httpx.ConnectError:
+        sys.exit("The app is not running. Start it in another terminal tab, then try again.")
