@@ -177,3 +177,8 @@ def test_garments_that_almost_touch_are_still_split(upload):
 def test_small_garments_inside_a_page_frame_are_found(upload):
     boxes = ((5, 5, 1195, 795), (400, 200, 560, 600), (700, 200, 860, 600))
     assert len(upload(drawing((800, 1200), boxes)).json()["figures"]) == 2
+
+
+def test_a_header_strip_across_the_page_is_not_a_figure(upload):
+    boxes = ((0, 0, 1199, 150), (100, 250, 500, 700), (650, 250, 1050, 700))
+    assert len(upload(drawing((800, 1200), boxes)).json()["figures"]) == 2

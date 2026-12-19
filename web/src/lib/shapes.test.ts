@@ -38,7 +38,7 @@ test.each([
 
 describe('reshaped', () => {
   const line = [{ x: 0.2, y: 0.2 }, { x: 0.4, y: 0.4 }]
-  test('moves one point', () => expect(reshaped(line, 1, { x: 0.1, y: -0.1 })).toEqual([line[0], { x: 0.5, y: 0.3 }]))
+  test('moves one point', () => expect(reshaped(line, 1, { x: 0.1, y: -0.1 })).toEqual([line[0], { x: 0.5, y: expect.closeTo(0.3) }]))
   test('moves the whole line', () => expect(reshaped(line, null, { x: 0.1, y: 0 }).map(p => +p.x.toFixed(3))).toEqual([0.3, 0.5]))
   test('keeps the shape when it reaches the edge', () => expect(reshaped(line, null, { x: -0.5, y: 0 }).map(p => +p.x.toFixed(3))).toEqual([0, 0.2]))
   test('moves the joined end of a closed shape together with its start', () => {
