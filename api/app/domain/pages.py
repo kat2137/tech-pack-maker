@@ -8,6 +8,7 @@ STANDARD_PAGES = {
     PageKind.CONSTRUCTION: "Construction details",
     PageKind.INTERNAL_BOM: "Internal view & bill of materials",
     PageKind.MEASUREMENTS: "Measurements",
+    PageKind.LABELS: "Label specification",
 }
 
 PAGE_VIEWS = {
@@ -15,6 +16,7 @@ PAGE_VIEWS = {
     PageKind.CONSTRUCTION: OUTSIDE,
     PageKind.INTERNAL_BOM: INSIDE,
     PageKind.MEASUREMENTS: OUTSIDE,
+    PageKind.LABELS: OUTSIDE,
     PageKind.COLORWAYS: OUTSIDE,
 }
 

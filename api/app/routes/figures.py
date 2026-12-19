@@ -7,17 +7,30 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from sqlmodel import select
 
 from app.database import DbSession
-from app.domain.fill import Fabric, Patch, cropped, decode, encode, filled, outline_closed
-from app.models import Figure, FigureFields, Material, MaterialRole, View, now
+from app.domain.fill import (
+    Fabric,
+    Patch,
+    close_up,
+    cropped,
+    decode,
+    encode,
+    filled,
+    outline_closed,
+    outlined,
+)
+from app.models import Detail, Figure, FigureFields, Material, MaterialRole, View, now
 from app.routes.access import owned_asset, owned_style
 from app.routes.assets import FOREVER
-from app.schemas import FigureRead
+from app.schemas import DetailRead, FigureRead
 from app.storage import Files, StoredFiles
 from app.workspace import WorkspaceId
 
 INSIDE = {View.INNER_FRONT, View.INNER_BACK}
 
+WHOLE = {"x": 0, "y": 0, "width": 1, "height": 1}
+
 router = APIRouter(prefix="/styles/{style_id}/figures/{view}", tags=["figures"])
+detail_images = APIRouter(prefix="/styles/{style_id}/details", tags=["details"])
 
 
 def _materials(session: DbSession, style_id: str) -> Sequence[Material]:
@@ -45,9 +58,26 @@ def read_figure(figure: Figure, materials: Sequence[Material]) -> FigureRead:
         for material in materials
         if material.id in used
     ]
-    ingredients = [figure.asset_id, figure.crop, figure.fills, base.id if base else None, looks]
-    key = hashlib.sha256(json.dumps(ingredients).encode()).hexdigest()[:16]
+    key = _key(
+        figure.asset_id,
+        figure.crop,
+        figure.fills,
+        figure.outline_only,
+        base.id if base else None,
+        looks,
+    )
     return FigureRead.model_validate({**figure.model_dump(warnings=False), "image_key": key})
+
+
+def _key(*ingredients: object) -> str:
+    return hashlib.sha256(json.dumps(ingredients).encode()).hexdigest()[:16]
+
+
+def read_detail(detail: Detail, figures: Sequence[Figure]) -> DetailRead:
+    source = next((figure for figure in figures if figure.view == detail.view), None)
+    place = (detail.view, detail.x, detail.y, detail.radius)
+    key = _key(*place, source and source.asset_id, source and source.crop)
+    return DetailRead.model_validate({**detail.model_dump(warnings=False), "image_key": key})
 
 
 def _fabric(material: Material | None, files: Files) -> Fabric | None:
@@ -106,6 +136,8 @@ def figure_image(
     if figure is None:
         raise HTTPException(404, "Figure not found")
     picture = cropped(decode(files.image(figure.asset_id)), figure.crop)
+    if figure.outline_only:
+        picture = outlined(picture)
     if show_fabric:
         materials = _materials(session, style_id)
         by_id = {material.id: material for material in materials}
@@ -115,3 +147,29 @@ def figure_image(
         ]
         picture = filled(picture, _fabric(_base(view, materials), files), patches)
     return Response(encode(picture), media_type="image/png", headers=FOREVER)
+
+
+@detail_images.get("/{detail_id}/image", response_class=Response)
+def detail_image(
+    style_id: str,
+    detail_id: str,
+    session: DbSession,
+    files: StoredFiles,
+    workspace_id: WorkspaceId,
+):
+    owned_style(session, style_id, workspace_id)
+    detail = session.exec(
+        select(Detail).where(Detail.id == detail_id, Detail.style_id == style_id)
+    ).first()
+    figure = _find(session, style_id, detail.view) if detail else None
+    if figure is None:
+        raise HTTPException(404, "Close-up not found")
+    picture = decode(files.image(figure.asset_id))
+    height, width = picture.shape[:2]
+    crop = figure.crop or WHOLE
+    center = (
+        (crop["x"] + detail.x * crop["width"]) * width,
+        (crop["y"] + detail.y * crop["height"]) * height,
+    )
+    enlarged = close_up(picture, center, detail.radius * crop["width"] * width)
+    return Response(encode(enlarged), media_type="image/png", headers=FOREVER)

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 
 from app.database import DbSession
@@ -24,25 +24,31 @@ def upload(
     files: StoredFiles,
     workspace_id: WorkspaceId,
     file: Annotated[UploadFile, File()],
+    page: Annotated[int, Query(ge=1)] = 1,
+    clean: bool = False,
 ):
     settings = request.app.state.settings
     data = file.file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
         raise HTTPException(413, "The file is too large.")
     try:
-        png, (width, height) = to_png(data, settings.max_pixels)
+        converted = to_png(data, settings.max_pixels, page, clean)
     except UnreadableImage as error:
         raise HTTPException(422, str(error)) from error
     asset = Asset(
         workspace_id=workspace_id,
         original_name=(file.filename or "image")[:200],
-        width=width,
-        height=height,
+        width=converted.width,
+        height=converted.height,
     )
-    files.save(asset.id, data, png)
+    files.save(asset.id, data, converted.png)
     session.add(asset)
     session.commit()
-    return {**asset.model_dump(), "figures": suggested_figures(png)}
+    return {
+        **asset.model_dump(),
+        "figures": suggested_figures(converted.png),
+        "page_count": converted.page_count,
+    }
 
 
 @router.get("/{asset_id}/image", response_class=FileResponse)

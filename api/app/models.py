@@ -26,6 +26,7 @@ class PageKind(StrEnum):
     FLATS = "flats"
     CONSTRUCTION = "construction"
     INTERNAL_BOM = "internal_bom"
+    DETAILS = "details"
     MEASUREMENTS = "measurements"
     GRADING = "grading"
     LABELS = "labels"
@@ -44,6 +45,12 @@ class MaterialRole(StrEnum):
     TRIM = "trim"
     THREAD = "thread"
     LABEL = "label"
+
+
+class StrokeKind(StrEnum):
+    LINE = "line"
+    STITCH = "stitch"
+    HIDDEN = "hidden"
 
 
 class Source(StrEnum):
@@ -69,6 +76,13 @@ class Point(SQLModel):
 
 class Target(Point):
     view: View
+    detail_id: str | None = None
+
+
+class Stroke(SQLModel):
+    kind: StrokeKind = StrokeKind.LINE
+    points: list[Point] = Field(min_length=2, max_length=200)
+    curved: bool = False
 
 
 class DimensionLine(SQLModel):
@@ -144,12 +158,28 @@ class FigureFields(SQLModel):
     asset_id: str = Field(foreign_key="asset.id")
     crop: Crop | None = Field(default=None, sa_type=JSON)
     fills: list[Fill] = Field(default_factory=list, max_length=100, sa_type=JSON)
+    strokes: list[Stroke] = Field(default_factory=list, max_length=300, sa_type=JSON)
+    outline_only: bool = False
 
 
 class Figure(FigureFields, InStyle, table=True):
     __table_args__ = (UniqueConstraint("style_id", "view"),)
     view: View
     outline_closed: bool = True
+
+
+class DetailFields(SQLModel):
+    view: View
+    x: Fraction
+    y: Fraction
+    radius: Annotated[float, Field(gt=0.005, le=0.6)]
+    title: Line = ""
+    strokes: list[Stroke] = Field(default_factory=list, max_length=300, sa_type=JSON)
+    position: int = 0
+
+
+class Detail(DetailFields, InStyle, table=True):
+    pass
 
 
 class PageFields(SQLModel):
@@ -178,6 +208,8 @@ class MaterialFields(Checked):
     placement: Line = ""
     quantity: Annotated[float, Field(ge=0)] | None = None
     unit: Line = ""
+    size: Line = ""
+    notes: Text = ""
     position: int = 0
 
 
@@ -190,6 +222,7 @@ class CalloutFields(Checked):
     element: Slug | None = None
     targets: list[Target] = Field(default_factory=list, max_length=20, sa_type=JSON)
     internal: bool = False
+    material_id: str | None = Field(default=None, foreign_key="material.id", ondelete="CASCADE")
     position: int = 0
 
 

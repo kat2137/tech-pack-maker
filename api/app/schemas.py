@@ -6,6 +6,7 @@ from app.models import (
     CalloutFields,
     CollectionFields,
     Crop,
+    DetailFields,
     FigureFields,
     KnowledgeFields,
     MaterialFields,
@@ -23,6 +24,7 @@ class AssetRead(SQLModel):
     width: int
     height: int
     figures: list[Crop] = []
+    page_count: int = 1
 
 
 class CollectionRead(CollectionFields):
@@ -37,6 +39,14 @@ class StyleSummary(StyleFields):
 class FigureRead(FigureFields):
     view: View
     outline_closed: bool
+    image_key: str
+
+
+class DetailRow(DetailFields):
+    id: str
+
+
+class DetailRead(DetailRow):
     image_key: str
 
 
@@ -97,6 +107,7 @@ class TechPack(StyleSummary):
     main_fabric: str
     pages: list[PageWithViews]
     figures: list[FigureRead]
+    details: list[DetailRead]
     materials: list[MaterialRead]
     callouts: list[CalloutRead]
     measurements: list[NumberedMeasurement]

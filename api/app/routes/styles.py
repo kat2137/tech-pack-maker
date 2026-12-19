@@ -7,6 +7,7 @@ from app.domain.knowledge import main_material
 from app.domain.pages import STANDARD_PAGES, views_on
 from app.models import (
     Callout,
+    Detail,
     Figure,
     Material,
     Measurement,
@@ -17,7 +18,7 @@ from app.models import (
     now,
 )
 from app.routes.access import owned_collection, owned_style
-from app.routes.figures import read_figure
+from app.routes.figures import read_detail, read_figure
 from app.schemas import StyleCard, TechPack
 from app.workspace import WorkspaceId
 
@@ -35,6 +36,7 @@ def _tech_pack(session: DbSession, style: Style) -> TechPack:
     callouts = rows_of(session, Callout, style.id)
     measurements = rows_of(session, Measurement, style.id)
     main = main_material(materials)
+    figures = session.exec(select(Figure).where(Figure.style_id == style.id)).all()
     labelled = [
         *(("materials", row, row.name) for row in materials),
         *(("callouts", row, row.text) for row in callouts),
@@ -48,14 +50,15 @@ def _tech_pack(session: DbSession, style: Style) -> TechPack:
                 {**page.model_dump(), "views": views_on(page.kind)}
                 for page in rows_of(session, Page, style.id)
             ],
-            "figures": [
-                read_figure(figure, materials)
-                for figure in session.exec(select(Figure).where(Figure.style_id == style.id))
+            "figures": [read_figure(figure, materials) for figure in figures],
+            "details": [
+                read_detail(detail, figures) for detail in rows_of(session, Detail, style.id)
             ],
             "materials": [row.model_dump() for row in materials],
-            "callouts": [row.model_dump() for row in callouts],
+            "callouts": [row.model_dump(warnings=False) for row in callouts],
             "measurements": [
-                {**row.model_dump(), "number": number} for number, row in enumerate(measurements, 1)
+                {**row.model_dump(warnings=False), "number": number}
+                for number, row in enumerate(measurements, 1)
             ],
             "to_confirm": [
                 {"collection": collection, "id": row.id, "label": label}

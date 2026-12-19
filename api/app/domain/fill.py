@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 
 LONG_SIDE = 1600
+CLOSE_UP_SIDE = 900
 LINE_DARKNESS = 190
 OPEN_OUTLINE_SHARE = 0.2
 Image = np.ndarray
@@ -44,6 +45,24 @@ def cropped(image: Image, crop: dict | None) -> Image:
         if scale < 1
         else image
     )
+
+
+def close_up(image: Image, center: tuple[float, float], radius: float) -> Image:
+    reach = max(2, round(radius))
+    padded = cv2.copyMakeBorder(image, *[reach] * 4, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+    left, top = round(center[0]), round(center[1])
+    part = padded[top : top + 2 * reach, left : left + 2 * reach]
+    shrinking = part.shape[0] > CLOSE_UP_SIDE
+    method = cv2.INTER_AREA if shrinking else cv2.INTER_CUBIC
+    return cv2.resize(part, (CLOSE_UP_SIDE, CLOSE_UP_SIDE), interpolation=method)
+
+
+def outlined(drawing: Image) -> Image:
+    silhouette = _silhouette(_lines(drawing), _gap(drawing))
+    contours = cv2.findContours(silhouette, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]
+    paper = np.full_like(drawing, 255)
+    thickness = max(2, _gap(drawing))
+    return cv2.drawContours(paper, contours, -1, (0, 0, 0), thickness, cv2.LINE_AA)
 
 
 def outline_closed(drawing: Image) -> bool:

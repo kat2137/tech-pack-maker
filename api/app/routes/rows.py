@@ -7,6 +7,8 @@ from app.domain.options import assumed_fabric
 from app.models import (
     Callout,
     CalloutFields,
+    Detail,
+    DetailFields,
     Knowledge,
     Material,
     MaterialFields,
@@ -19,14 +21,31 @@ from app.models import (
     now,
 )
 from app.routes.access import owned_asset, owned_style
-from app.schemas import CalloutRead, MaterialRead, MeasurementRead, PageRead
+from app.schemas import CalloutRead, DetailRow, MaterialRead, MeasurementRead, PageRead
 from app.workspace import WorkspaceId
 
 
-def _check_swatch(session: DbSession, fields: SQLModel, workspace_id: str) -> None:
+def _check_links(session: DbSession, style_id: str, fields: SQLModel, workspace_id: str) -> None:
     swatch_id = getattr(fields, "swatch_asset_id", None)
     if swatch_id:
         owned_asset(session, swatch_id, workspace_id)
+    material_id = getattr(fields, "material_id", None)
+    if material_id:
+        material = session.get(Material, material_id)
+        if material is None or material.style_id != style_id:
+            raise HTTPException(404, "Material not found")
+
+
+def _forget_detail(session: DbSession, detail: Detail) -> None:
+    callouts = session.exec(select(Callout).where(Callout.style_id == detail.style_id)).all()
+    for callout in callouts:
+        kept = [target for target in callout.targets if target.get("detail_id") != detail.id]
+        if len(kept) == len(callout.targets):
+            continue
+        if kept:
+            callout.targets = kept
+        else:
+            session.delete(callout)
 
 
 def _with_assumptions(session: DbSession, fields: SQLModel, workspace_id: str) -> SQLModel:
@@ -55,7 +74,7 @@ def _row_routes[Fields: SQLModel](
     @router.post("", status_code=201, response_model=read_type, name=f"add_{collection}")
     def add(style_id: str, fields: fields_type, session: DbSession, workspace_id: WorkspaceId):
         style = owned_style(session, style_id, workspace_id)
-        _check_swatch(session, fields, workspace_id)
+        _check_links(session, style_id, fields, workspace_id)
         fields = _with_assumptions(session, fields, workspace_id)
         last = session.exec(
             select(func.max(model.position)).where(model.style_id == style_id)
@@ -79,8 +98,8 @@ def _row_routes[Fields: SQLModel](
     ):
         style = owned_style(session, style_id, workspace_id)
         row = find(session, style_id, row_id)
-        _check_swatch(session, fields, workspace_id)
-        before = fields_type.model_validate(row.model_dump()).model_dump(mode="json")
+        _check_links(session, style_id, fields, workspace_id)
+        before = fields_type.model_validate(row.model_dump(warnings=False)).model_dump(mode="json")
         row.sqlmodel_update(after_edit(before, fields.model_dump(mode="json")))
         style.updated_at = now()
         session.commit()
@@ -89,7 +108,10 @@ def _row_routes[Fields: SQLModel](
     @router.delete("/{row_id}", status_code=204, name=f"delete_{collection}")
     def delete(style_id: str, row_id: str, session: DbSession, workspace_id: WorkspaceId):
         style = owned_style(session, style_id, workspace_id)
-        session.delete(find(session, style_id, row_id))
+        row = find(session, style_id, row_id)
+        if isinstance(row, Detail):
+            _forget_detail(session, row)
+        session.delete(row)
         style.updated_at = now()
         session.commit()
 
@@ -99,6 +121,7 @@ def _row_routes[Fields: SQLModel](
 routers = [
     _row_routes("pages", Page, PageFields, PageRead),
     _row_routes("materials", Material, MaterialFields, MaterialRead),
+    _row_routes("details", Detail, DetailFields, DetailRow),
     _row_routes("callouts", Callout, CalloutFields, CalloutRead),
     _row_routes("measurements", Measurement, MeasurementFields, MeasurementRead),
 ]

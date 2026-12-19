@@ -1,6 +1,6 @@
 import re
+from dataclasses import dataclass
 from io import BytesIO
-from threading import Lock
 
 import pypdfium2
 import resvg_py
@@ -8,8 +8,9 @@ from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 from PIL import Image, ImageOps
 
+from app.domain.pdf import NoSuchPage, pdf_page
+
 LONG_SIDE = 3000
-PDFIUM_IS_SINGLE_THREADED = Lock()
 EXTERNAL_CSS = re.compile(r"@import|url\(\s*['\"]?(?!#|data:|['\"])", re.IGNORECASE)
 
 
@@ -17,16 +18,26 @@ class UnreadableImage(ValueError):
     pass
 
 
-def to_png(data: bytes, max_pixels: int) -> tuple[bytes, tuple[int, int]]:
-    image = _on_white(_decode(data, max_pixels))
+@dataclass(frozen=True)
+class Converted:
+    png: bytes
+    width: int
+    height: int
+    page_count: int
+
+
+def to_png(data: bytes, max_pixels: int, page: int = 1, clean: bool = False) -> Converted:
+    if data.startswith(b"%PDF-"):
+        decoded, page_count = _pdf(data, page, clean)
+    else:
+        decoded, page_count = _decode(data, max_pixels), 1
+    image = _on_white(decoded)
     buffer = BytesIO()
-    image.save(buffer, "PNG")
-    return buffer.getvalue(), image.size
+    image.save(buffer, "PNG", compress_level=3)
+    return Converted(buffer.getvalue(), image.width, image.height, page_count)
 
 
 def _decode(data: bytes, max_pixels: int) -> Image.Image:
-    if data.startswith(b"%PDF-"):
-        return _first_pdf_page(data)
     if b"<svg" in data[:20_000]:
         return _svg(data)
     return _photo(data, max_pixels)
@@ -43,12 +54,12 @@ def _photo(data: bytes, max_pixels: int) -> Image.Image:
     return ImageOps.exif_transpose(image)
 
 
-def _first_pdf_page(data: bytes) -> Image.Image:
+def _pdf(data: bytes, page: int, clean: bool) -> tuple[Image.Image, int]:
     try:
-        with PDFIUM_IS_SINGLE_THREADED, pypdfium2.PdfDocument(data) as document:
-            page = document[0]
-            return page.render(scale=LONG_SIDE / max(page.get_size())).to_pil()
-    except (pypdfium2.PdfiumError, IndexError, ZeroDivisionError) as error:
+        return pdf_page(data, page, clean)
+    except NoSuchPage as error:
+        raise UnreadableImage(str(error)) from error
+    except (pypdfium2.PdfiumError, ZeroDivisionError) as error:
         raise UnreadableImage("The PDF could not be opened.") from error
 
 
