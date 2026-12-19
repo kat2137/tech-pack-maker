@@ -1,5 +1,6 @@
 import re
 from io import BytesIO
+from threading import Lock
 
 import pypdfium2
 import resvg_py
@@ -7,8 +8,8 @@ from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 from PIL import Image, ImageOps
 
-PDF_LONG_SIDE = 3000
-SVG_LONG_SIDE = 3000
+LONG_SIDE = 3000
+PDFIUM_IS_SINGLE_THREADED = Lock()
 EXTERNAL_CSS = re.compile(r"@import|url\(\s*['\"]?(?!#|data:|['\"])", re.IGNORECASE)
 
 
@@ -44,9 +45,9 @@ def _photo(data: bytes, max_pixels: int) -> Image.Image:
 
 def _first_pdf_page(data: bytes) -> Image.Image:
     try:
-        with pypdfium2.PdfDocument(data) as document:
+        with PDFIUM_IS_SINGLE_THREADED, pypdfium2.PdfDocument(data) as document:
             page = document[0]
-            return page.render(scale=PDF_LONG_SIDE / max(page.get_size())).to_pil()
+            return page.render(scale=LONG_SIDE / max(page.get_size())).to_pil()
     except (pypdfium2.PdfiumError, IndexError, ZeroDivisionError) as error:
         raise UnreadableImage("The PDF could not be opened.") from error
 
@@ -55,10 +56,10 @@ def _svg(data: bytes) -> Image.Image:
     try:
         root = ElementTree.fromstring(data)
         if any(_loads_external_file(node) for node in root.iter()):
-            raise UnreadableImage(
-                "The SVG links to other files. Embed them and export again."
-            )
-        rendered = resvg_py.svg_to_bytes(svg_string=data.decode(), width=SVG_LONG_SIDE)
+            raise UnreadableImage("The SVG links to other files. Embed them and export again.")
+        rendered = resvg_py.svg_to_bytes(
+            svg_string=data.decode(), width=LONG_SIDE, height=LONG_SIDE
+        )
     except (ElementTree.ParseError, DefusedXmlException, UnicodeDecodeError) as error:
         raise UnreadableImage("The SVG could not be read safely.") from error
     except ValueError as error:
