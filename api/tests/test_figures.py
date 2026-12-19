@@ -180,5 +180,5 @@ def test_small_garments_inside_a_page_frame_are_found(upload):
 
 
 def test_a_header_strip_across_the_page_is_not_a_figure(upload):
-    boxes = ((0, 0, 1199, 150), (100, 250, 500, 700), (650, 250, 1050, 700))
+    boxes = ((0, 0, 1199, 200), (100, 260, 500, 700), (650, 260, 1050, 700))
     assert len(upload(drawing((800, 1200), boxes)).json()["figures"]) == 2
