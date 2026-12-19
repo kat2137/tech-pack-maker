@@ -9,6 +9,8 @@ JOIN_SHARE = 0.006
 MIN_HEIGHT_SHARE = 0.4
 MIN_WIDTH_TO_HEIGHT = 0.12
 MIN_AREA_SHARE = 0.15
+FRAME_INK_SHARE = 0.06
+FRAMED_HEIGHT_SHARE = 0.25
 MOST_FIGURES = 4
 MARGIN = 0.01
 
@@ -56,7 +58,12 @@ def _frames_others(row: np.ndarray, stats: np.ndarray) -> bool:
         and other[0] + other[2] < left + width
         and other[1] + other[3] < top + height
     ]
-    return any(_box_area(other) > MIN_AREA_SHARE * _box_area(row) for other in inside)
+    hollow = row[cv2.CC_STAT_AREA] < FRAME_INK_SHARE * _box_area(row)
+    return any(
+        _box_area(other) > MIN_AREA_SHARE * _box_area(row)
+        or (hollow and other[cv2.CC_STAT_HEIGHT] > FRAMED_HEIGHT_SHARE * height)
+        for other in inside
+    )
 
 
 def _fractions(row: np.ndarray, shape: tuple[int, int]) -> dict[str, float]:
