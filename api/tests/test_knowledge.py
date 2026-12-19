@@ -65,3 +65,44 @@ def test_callouts_of_a_finished_pack_become_unreviewed_knowledge(client, style, 
     ]
     assert client.post(url).json() == []
     assert suggest(kind="callout", element="collar") == ["Funnel neck bagged out in self"]
+
+
+@pytest.fixture
+def import_entries(client):
+    def send(*entries):
+        shared = {"kind": "callout", "element": "collar", "garment_type": "coat"}
+        response = client.post("/knowledge/import", json=[{**shared, **entry} for entry in entries])
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    return send
+
+
+def known(client):
+    return [(entry["text"], entry["fabric"]) for entry in client.get("/knowledge").json()]
+
+
+def test_importing_the_same_file_twice_adds_nothing(client, import_entries):
+    entry = {"text": "Collar fused", "fabric": "boucle"}
+    assert import_entries(entry) == {"added": 1, "updated": 0, "kept": 0}
+    assert import_entries(entry)["added"] == 0
+    assert known(client) == [("Collar fused", "boucle")]
+
+
+def test_import_updates_an_unreviewed_entry(client, learn, import_entries):
+    learn("Collar fused", garment_type="coat", fabric="suede", reviewed=False)
+    result = import_entries({"text": "collar fused", "fabric": None, "seen_in": 3})
+    assert result == {"added": 0, "updated": 1, "kept": 0}
+    assert known(client) == [("collar fused", None)]
+
+
+def test_import_never_changes_an_entry_you_reviewed(client, learn, import_entries):
+    learn("Collar fused", garment_type="coat", fabric="suede", reviewed=True)
+    assert import_entries({"text": "Collar fused", "fabric": None})["kept"] == 1
+    assert known(client) == [("Collar fused", "suede")]
+
+
+def test_descriptions_used_in_more_packs_come_first(learn, suggest):
+    learn("Rare", seen_in=1)
+    learn("Common", seen_in=5)
+    assert suggest(kind="callout", element="collar") == ["Common", "Rare"]
