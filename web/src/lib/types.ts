@@ -1,84 +1,37 @@
-// One structured tech-pack object; every screen is a view over it.
+import type { components } from './schema'
 
-/** Where an attribute came from. Kept per callout, never per garment. */
-export type Source = 'observed' | 'inferred' | 'manual'
+type Schemas = components['schemas']
 
-export type Garment = 'shirt' | 'tee' | 'trouser' | 'dress'
-export type View = 'front' | 'back'
-
-export interface Callout {
-  id: string
-  /** Taxonomy element key. Used for lookups and suggestions, never shown on the sheet. */
-  element: string
-  view: View
-  /** Target point in flat-local units (the 400 x 460 flat drawing box). */
-  target: [number, number]
-  /** Description lines shown on the sheet, sentence case, at most ~25 chars each. */
-  text: string[]
-  source: Source
-  /** Other finishes, best first. The model's confidence is never stored on the client. */
-  alternatives: string[][]
-}
-
-export type PageType =
-  | 'Technical specification'
-  | 'Construction details'
-  | 'Bill of materials'
-  | 'Measurements'
-  | 'Grading'
-  | 'Label specification'
-  | 'Packaging'
-  | 'Artwork & print'
-  | 'Colorways'
-  | 'Fit comments'
-  | 'Blank page'
-
-export interface Page {
-  id: string
-  type: PageType
-  subtitle?: string
-  /** Set when the page was reused from another pack in the collection or brand. */
-  reusedFrom?: string
-}
-
-export type Status = 'review' | 'draft' | 'ready' | 'exported'
-
-export interface TechPack {
-  id: string
-  styleNo: string
-  styleName: string
-  season: string
-  brand: string
-  factory: string
-  mainFabric: string
-  colorway: string
-  sampleSize: string
-  sizeRange: string
-  colorways: string[]
-  garment: Garment
-  collectionId: string
-  status: Status
-  updated: string
-  callouts: Callout[]
-  pages: Page[]
-}
-
-export interface Collection {
-  id: string
-  name: string
-  season: string
-}
+export type TechPack = Schemas['TechPack']
+export type StyleCard = Schemas['StyleCard']
+export type StyleFields = Schemas['StyleFields']
+export type Figure = Schemas['FigureRead']
+export type FigureFields = Schemas['FigureFields']
+export type Crop = Schemas['Crop']
+export type Material = Schemas['MaterialRead']
+export type MaterialFields = Schemas['MaterialFields']
+export type Callout = Schemas['CalloutRead']
+export type CalloutFields = Schemas['CalloutFields']
+export type Target = Schemas['Target']
+export type Page = Schemas['PageWithViews']
+export type PageFields = Schemas['PageFields']
+export type PageKind = Schemas['PageKind']
+export type View = Schemas['View']
+export type Asset = Schemas['AssetRead']
+export type Collection = Schemas['CollectionRead']
+export type Options = Schemas['Options']
+export type Knowledge = Schemas['KnowledgeRead']
 
 export interface CanvasSettings {
   arrowColor: string
-  /** Arrow stroke in points. */
   arrowWidth: number
   font: string
   upper: boolean
   textSize: number
   showFactory: boolean
-  showColorways: boolean
+  showDesigner: boolean
   showSizeRange: boolean
+  showDescription: boolean
   scope: 'pack' | 'collection'
 }
 
@@ -89,7 +42,8 @@ export const DEFAULT_SETTINGS: CanvasSettings = {
   upper: false,
   textSize: 10.5,
   showFactory: true,
-  showColorways: true,
+  showDesigner: true,
   showSizeRange: true,
+  showDescription: true,
   scope: 'collection',
 }
