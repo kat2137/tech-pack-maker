@@ -71,3 +71,9 @@ def test_image_with_too_many_pixels_is_rejected(upload):
     bomb = png_bytes((5000, 5000))
     assert len(bomb) < 200_000
     assert upload(bomb).status_code == 422
+
+
+def test_very_tall_svg_stays_within_the_size_limit(upload):
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 10"/>'
+    asset = upload(svg, "flat.svg").json()
+    assert max(asset["width"], asset["height"]) == 3000
