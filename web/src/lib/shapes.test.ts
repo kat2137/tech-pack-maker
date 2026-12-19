@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { detailGrid, type Rect } from './layout'
-import { midpoint, parseQuantity, pathOf, simplified } from './shapes'
+import { midpoint, parseQuantity, pathOf, simplified, reshaped } from './shapes'
 
 const AREA: Rect = { x: 24, y: 140, w: 600, h: 540 }
 
@@ -34,4 +34,15 @@ test.each([
   ['0.3 m', 0.3, 'm'], ['3', 3, ''], ['1,05 m', 1.05, 'm'], ['19 + 1 extra', 19, '+ 1 extra'], ['To be confirmed', null, 'To be confirmed'], ['', null, ''],
 ])('quantity "%s" is understood', (text, quantity, unit) => {
   expect(parseQuantity(text)).toEqual({ quantity, unit })
+})
+
+describe('reshaped', () => {
+  const line = [{ x: 0.2, y: 0.2 }, { x: 0.4, y: 0.4 }]
+  test('moves one point', () => expect(reshaped(line, 1, { x: 0.1, y: -0.1 })).toEqual([line[0], { x: 0.5, y: 0.3 }]))
+  test('moves the whole line', () => expect(reshaped(line, null, { x: 0.1, y: 0 }).map(p => +p.x.toFixed(3))).toEqual([0.3, 0.5]))
+  test('keeps the shape when it reaches the edge', () => expect(reshaped(line, null, { x: -0.5, y: 0 }).map(p => +p.x.toFixed(3))).toEqual([0, 0.2]))
+  test('moves the joined end of a closed shape together with its start', () => {
+    const closed = [line[0], line[1], { x: 0.6, y: 0.2 }, line[0]]
+    expect(reshaped(closed, 0, { x: -0.1, y: 0 }).map(p => +p.x.toFixed(3))).toEqual([0.1, 0.4, 0.6, 0.1])
+  })
 })
