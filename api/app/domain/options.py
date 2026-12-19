@@ -18,9 +18,10 @@ GARMENT_TYPES = [
 ]  # fmt: skip
 
 FABRICS = [
-    "boucle", "compression knit", "corduroy", "cotton canvas", "cotton jersey", "cotton poplin",
-    "denim", "duchess satin", "lace", "leather", "linen", "lycra", "mesh", "silk satin", "suede",
-    "velvet", "waxed cotton", "wool flannel", "wool gabardine",
+    "boucle", "cashmere wool", "compression knit", "corduroy", "cotton canvas", "cotton jersey",
+    "cotton moleskin", "cotton poplin", "denim", "duchess satin", "lace", "leather", "linen",
+    "lycra", "mesh", "silk satin", "suede", "velvet", "waxed cotton", "wool flannel",
+    "wool gabardine",
 ]  # fmt: skip
 
 
