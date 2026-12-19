@@ -106,3 +106,11 @@ def test_descriptions_used_in_more_packs_come_first(learn, suggest):
     learn("Rare", seen_in=1)
     learn("Common", seen_in=5)
     assert suggest(kind="callout", element="collar") == ["Common", "Rare"]
+
+
+def test_descriptions_for_another_fabric_come_last(add, learn, suggest):
+    add("materials", role="main", name="Navy pig suede", construction="suede")
+    learn("Boucle coat", garment_type="coat", fabric="boucle", seen_in=9)
+    learn("Suede coat", garment_type="coat", fabric="suede")
+    learn("Coat", garment_type="coat")
+    assert suggest(kind="callout", element="collar") == ["Suede coat", "Coat", "Boucle coat"]
