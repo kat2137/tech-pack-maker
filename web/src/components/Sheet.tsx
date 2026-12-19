@@ -10,6 +10,7 @@ import { BomTable, LabelCards, MeasurementsTable, needsCheck, type TableActions 
 
 const INK = '#16191B', RULE = '#D5D9DC', LABEL = '#8A9399', TEAL = '#129C8C', HIDDEN = '#C22A2A'
 const WIDE = { aspect: 0.8, stretch: 1.18 }
+const DETAILS_BESIDE_BOM = 2
 const DEFAULT_RADIUS = 0.12, SMALLEST_RADIUS = 0.02, LARGEST_RADIUS = 0.6
 const INSIDE: View[] = ['inner_front', 'inner_back']
 
@@ -36,18 +37,20 @@ export interface SheetActions extends TableActions {
 
 interface Plan { views: View[]; width: number; table: 'bom' | 'measurements' | 'labels' | null; tableWidth: number; details: Detail[]; perRow: number; arrows: boolean; filled: boolean }
 
+export const detailsFitBesideBom = (pack: TechPack, count: number) => count <= DETAILS_BESIDE_BOM && !pack.figures.some(f => INSIDE.includes(f.view))
+
 export function planPage(page: Page, pack: TechPack): Plan {
   const inside = INSIDE.filter(view => pack.figures.some(f => f.view === view))
-  const ownPage = pack.pages.some(p => p.kind === 'details')
+  const beside = inside.length ? [] : pack.details.slice(0, DETAILS_BESIDE_BOM)
+  const others = pack.details.slice(beside.length)
   const base: Plan = { views: page.views, width: 260, table: null, tableWidth: 0, details: [], perRow: 2, arrows: false, filled: false }
   switch (page.kind) {
     case 'flats': case 'colorways': return { ...base, width: 420, filled: true }
     case 'construction': return { ...base, arrows: true }
     case 'internal_bom': {
-      const details = ownPage || inside.length ? [] : pack.details
-      return { ...base, arrows: true, table: 'bom', tableWidth: 345, width: 152, details, views: details.length ? [] : page.views, perRow: details.length > 3 ? 2 : 1 }
+      return { ...base, arrows: true, table: 'bom', tableWidth: 345, width: 152, details: beside, views: beside.length ? [] : page.views, perRow: 1 }
     }
-    case 'details': return { ...base, arrows: true, views: [], details: pack.details, perRow: pack.details.length === 1 ? 1 : 2 }
+    case 'details': return { ...base, arrows: true, views: [], details: others, perRow: others.length === 1 ? 1 : 2 }
     case 'measurements': return { ...base, width: 270, table: 'measurements', tableWidth: 360 }
     case 'labels': return { ...base, arrows: true, width: 165, table: 'labels', tableWidth: 330, views: inside.length === 2 ? INSIDE : page.views }
     default: return { ...base, views: [] }
@@ -332,7 +335,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
         return (
           <Fragment key={d.id}>
             <div className="detailtitle" style={{ left: c.x - 40, top: c.y + c.w + 6, width: c.w + 80 }}><Editable value={d.title} label="Close-up title" className="plain" placeholder="Double-click to name this close-up" onSave={title => actions.onDetail({ ...d, title })} /></div>
-            <button className="detailsave noprint" style={{ left: c.x + c.w - 98, top: c.y }} onClick={() => actions.onSaveDetail(d)}>Save to library</button>
+            <button className="detailsave noprint" style={{ left: c.x + c.w / 2 - 45, top: c.y + c.w + 21 }} onClick={() => actions.onSaveDetail(d)}>Save to library</button>
             <button className="detailremove noprint" style={{ left: c.x + c.w - 22, top: c.y }} onClick={() => actions.onRemoveDetail(d.id)} aria-label="Remove close-up" title="Remove close-up">✕</button>
           </Fragment>
         )
@@ -346,7 +349,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
           {plan.table === 'bom' ? <BomTable pack={pack} height={SHEET_H - top - 24} actions={actions} /> : plan.table === 'labels' ? <LabelCards pack={pack} actions={actions} /> : <MeasurementsTable pack={pack} height={SHEET_H - top - 24} actions={actions} />}
         </div>
       )}
-      {page.kind === 'details' && !pack.details.length && <div className="emptypage noprint" style={{ top }}>Pick a drawing from the library, or choose the magnifier and drag a circle over a detail on page 2</div>}
+      {page.kind === 'details' && !plan.details.length && <div className="emptypage noprint" style={{ top }}>{pack.details.length > 0 && 'The first two details sit beside the BOM. '}Pick a drawing from the library, or choose the magnifier and drag a circle over a detail on page 2</div>}
       {!plan.views.length && !plan.details.length && page.kind !== 'details' && page.kind !== 'blank' && <div className="emptypage noprint" style={{ top }}>{pageLabel(page.kind)}: this page type isn't built yet</div>}
     </div>
   )

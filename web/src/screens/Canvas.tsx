@@ -6,7 +6,7 @@ import { FinishPicker, type Draft } from '../components/FinishPicker'
 import { ArrowIcon, FabricIcon, Gear, Half, LensIcon, LibraryIcon, PenIcon, PointerIcon, RulerIcon } from '../components/icons'
 import { DrawingForm, LibraryPalette, type Stamp } from '../components/LibraryPalette'
 import { SettingsPalette } from '../components/SettingsPalette'
-import { Sheet, type Pen, type SheetActions, type Tool } from '../components/Sheet'
+import { detailsFitBesideBom, Sheet, type Pen, type SheetActions, type Tool } from '../components/Sheet'
 import { DrawPalette, LabelPicker, MeasurePalette } from '../components/ToolPalettes'
 import { TopBar } from '../components/TopBar'
 import { api, type RowKind } from '../lib/api'
@@ -131,11 +131,15 @@ export function Canvas({ styleId, library, onHome }: {
     await showDetails()
   })
   const showDetails = async () => {
-    const own = pack.pages.some(p => p.kind === 'details')
-    const inside = pack.figures.some(f => f.view.startsWith('inner'))
-    if (!own && inside) await api.addRow(pack.id, 'pages', { kind: 'details', title: pageLabel('details') })
-    const target = pack.pages.findIndex(p => p.kind === (own ? 'details' : 'internal_bom'))
-    setTimeout(() => goTo(!own && inside ? pack.pages.length : target), 120)
+    const bom = pack.pages.findIndex(p => p.kind === 'internal_bom')
+    if (detailsFitBesideBom(pack, pack.details.length + 1) && bom >= 0) { setTimeout(() => goTo(bom), 120); return }
+    const own = pack.pages.findIndex(p => p.kind === 'details')
+    if (own < 0) {
+      const after = pack.pages.slice(bom + 1)
+      await Promise.all(after.map((page, i) => api.saveRow(pack.id, 'pages', { ...page, position: bom + 3 + i })))
+      await api.addRow(pack.id, 'pages', { kind: 'details', title: pageLabel('details'), position: bom + 2 })
+    }
+    setTimeout(() => goTo(own < 0 ? bom + 1 : own), 120)
   }
   const pickDrawing = (drawingId: string) => run(async () => {
     await api.useDrawing(pack.id, drawingId)

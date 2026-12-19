@@ -64,7 +64,9 @@ def squared(image: Image) -> Image:
     drawing = image[top : top + height, left : left + width]
     above, before = (side - height) // 2, (side - width) // 2
     edges = above, side - height - above, before, side - width - before
-    square = cv2.copyMakeBorder(drawing, *edges, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+    white = (255, 255, 255)
+    square = cv2.copyMakeBorder(drawing, *edges, cv2.BORDER_CONSTANT, value=white)
+    square[_gray(square) > PAPER] = white
     return _sized(square)
 
 
