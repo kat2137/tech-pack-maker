@@ -17,7 +17,6 @@ export interface TableActions {
   onAssume: (role?: Material['role']) => void
   onMeasurement: (measurement: Measurement) => void
   onAddMeasurement: () => void
-  onEstimate: () => void
   onDeleteRow: (kind: 'materials' | 'measurements', id: string) => void
 }
 
@@ -58,7 +57,6 @@ export function BomTable({ pack, height, actions }: { pack: TechPack; height: nu
 
 export function MeasurementsTable({ pack, height, actions }: { pack: TechPack; height: number; actions: TableActions }) {
   const rowHeight = Math.min(TALLEST_MEASUREMENT, (height - HEAD - TOOLS) / Math.max(1, pack.measurements.length))
-  const missing = pack.measurements.some(m => m.value_cm == null && m.lines.length)
   return (
     <>
       <table className="sheettable measures">
@@ -72,7 +70,7 @@ export function MeasurementsTable({ pack, height, actions }: { pack: TechPack; h
           </tr>
         ))}</tbody>
       </table>
-      <div className="tabletools noprint"><button onClick={actions.onAddMeasurement}>+ Add row</button>{missing && <button onClick={actions.onEstimate}>Estimate missing cm</button>}</div>
+      <div className="tabletools noprint"><button onClick={actions.onAddMeasurement}>+ Add row</button></div>
     </>
   )
 }

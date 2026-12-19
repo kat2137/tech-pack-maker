@@ -160,7 +160,6 @@ export function Canvas({ styleId, library, onHome }: {
     onAssume: role => run(async () => { const added = await api.assumeMaterials(pack.id, role); setNote(added.length ? `Added ${added.length}. Check them under "to confirm"` : 'Nothing new to add for this garment type') }),
     onMeasurement: measurement => run(() => api.saveRow(pack.id, 'measurements', measurement)),
     onAddMeasurement: () => run(() => api.addRow(pack.id, 'measurements', { name: 'New measurement' })),
-    onEstimate: () => run(() => api.estimate(pack.id)),
     onDeleteRow: (kind, id) => run(() => api.deleteRow(pack.id, kind, id)),
     onPick: ({ id, box }) => { setOpen(null); setPicking({ page: page.id, box, calloutId: id, target: null }) },
     onPoint: (target, [x, y]) => {

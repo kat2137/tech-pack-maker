@@ -55,7 +55,6 @@ Tests: `uv run pytest` in `api`, `npm test` in `web`.
 | `app/domain/images.py` | Turns PNG, JPEG, PDF and SVG into one clean PNG |
 | `app/domain/fill.py` | Fills a flat with a colour or fabric photo |
 | `app/domain/pdf.py` | Takes arrows and text off a finished tech pack PDF |
-| `app/domain/measuring.py` | Estimates cm from one known measurement |
 | `app/domain/figures.py` | Finds front and back in one image |
 | `app/domain/checks.py` | Decides which values need a human check |
 | `app/domain/knowledge.py` | Finds and ranks descriptions and BOM items |

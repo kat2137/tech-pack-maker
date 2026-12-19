@@ -42,7 +42,6 @@ export const api = {
   addRow: <K extends RowKind>(id: string, kind: K, fields: Partial<RowFields[K]>) => call<RowFields[K] & { id: string }>('POST', `/styles/${id}/${kind}`, fields),
   saveRow: <K extends RowKind>(id: string, kind: K, row: RowFields[K] & { id: string }) => call<RowFields[K] & { id: string }>('PUT', `/styles/${id}/${kind}/${row.id}`, row),
   deleteRow: (id: string, kind: RowKind, rowId: string) => call<void>('DELETE', `/styles/${id}/${kind}/${rowId}`),
-  estimate: (id: string) => call<unknown>('POST', `/styles/${id}/measurements/estimate`),
   assumeMaterials: (id: string, role?: Material['role']) => call<Material[]>('POST', `/styles/${id}/materials/assume${role ? `?role=${role}` : ''}`),
   suggestions: (id: string, element: string) => call<Knowledge[]>('GET', `/styles/${id}/suggestions?kind=callout&element=${encodeURIComponent(element)}`),
 }
