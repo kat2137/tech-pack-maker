@@ -182,3 +182,13 @@ def test_labels_in_the_same_place_do_not_cover_each_other(garment, add, place, p
     seam = sorted(target["y"] for target in spots if target["x"] != 0.5)
     assert neck[1] - neck[0] > 0.06
     assert seam[1] - seam[0] > 0.1
+
+
+def test_general_labels_only_fill_the_gaps(client, style, pack):
+    entries = (("Main label", None), ("Care label", None), ("Brand label and size label", "coat"))
+    for text, garment in entries:
+        entry = {"kind": "bom", "role": "label", "text": text, "garment_type": garment}
+        client.post("/knowledge", json=entry)
+    client.post(f"/styles/{style['id']}/materials/assume", params={"role": "label"})
+    names = {row["name"] for row in pack()["materials"]}
+    assert names == {"Brand label and size label", "Care label"}
