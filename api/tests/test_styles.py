@@ -26,7 +26,8 @@ def test_placing_a_second_front_flat_replaces_the_first(client, style, upload, p
 
 def test_one_callout_can_point_at_several_details(add):
     targets = [{"view": "inner_front", "x": 0.5, "y": y} for y in (0.1, 0.3, 0.5)]
-    assert add("callouts", text="3 snap buttons", targets=targets)["targets"] == targets
+    saved = add("callouts", text="3 snap buttons", targets=targets)["targets"]
+    assert [(t["view"], t["x"], t["y"]) for t in saved] == [tuple(t.values()) for t in targets]
 
 
 def test_target_outside_the_drawing_is_rejected(client, style):
