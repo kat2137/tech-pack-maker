@@ -7,7 +7,7 @@ def only_from(entry: dict, pack: str) -> bool:
     return all(pack.casefold() in source.casefold() for source in entry["source_ref"].split(", "))
 
 
-def main(pack: str, api_url: str = "http://localhost:8000") -> None:
+def main(pack: str, api_url: str = "http://localhost:8000/api") -> None:
     with httpx.Client(base_url=api_url, timeout=60) as api:
         entries = api.get("/knowledge").raise_for_status().json()
         forgotten = [entry for entry in entries if only_from(entry, pack)]

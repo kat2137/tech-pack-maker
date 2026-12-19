@@ -6,7 +6,7 @@ import httpx
 PACKS = Path(__file__).parent / "knowledge_from_packs.json"
 
 
-def main(api_url: str = "http://localhost:8000") -> None:
+def main(api_url: str = "http://localhost:8000/api") -> None:
     entries = json.loads(PACKS.read_text())
     response = httpx.post(f"{api_url}/knowledge/import", json=entries, timeout=60)
     response.raise_for_status()

@@ -41,7 +41,7 @@ def read_figure(figure: Figure, materials: Sequence[Material]) -> FigureRead:
     base = _base(figure.view, materials)
     used = {base.id if base else None, *(fill["material_id"] for fill in figure.fills)}
     looks = [
-        (material.id, material.color_hex, material.swatch_asset_id)
+        (material.id, material.color_hex, material.swatch_asset_id, material.swatch_scale)
         for material in materials
         if material.id in used
     ]
@@ -54,7 +54,7 @@ def _fabric(material: Material | None, files: Files) -> Fabric | None:
     if material is None:
         return None
     swatch = files.image(material.swatch_asset_id) if material.swatch_asset_id else None
-    return Fabric(material.color_hex, swatch)
+    return Fabric(material.color_hex, swatch, material.swatch_scale)
 
 
 @router.put("", response_model=FigureRead)

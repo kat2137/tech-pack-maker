@@ -4,11 +4,14 @@ from sqlmodel import SQLModel
 
 from app.models import (
     CalloutFields,
+    CollectionFields,
+    Crop,
     FigureFields,
     KnowledgeFields,
     MaterialFields,
     MeasurementFields,
     PageFields,
+    PageKind,
     StyleFields,
     View,
 )
@@ -19,6 +22,11 @@ class AssetRead(SQLModel):
     original_name: str
     width: int
     height: int
+    figures: list[Crop] = []
+
+
+class CollectionRead(CollectionFields):
+    id: str
 
 
 class StyleSummary(StyleFields):
@@ -28,6 +36,8 @@ class StyleSummary(StyleFields):
 
 class FigureRead(FigureFields):
     view: View
+    outline_closed: bool
+    image_key: str
 
 
 class PageRead(PageFields):
@@ -68,6 +78,19 @@ class ToConfirm(SQLModel):
     collection: str
     id: str
     label: str
+
+
+class StyleCard(StyleSummary):
+    main_fabric: str
+    front: FigureRead | None
+    page_kinds: list[PageKind]
+    to_confirm_count: int
+
+
+class Options(SQLModel):
+    garment_types: list[str]
+    fabrics: list[str]
+    parts: list[str]
 
 
 class TechPack(StyleSummary):

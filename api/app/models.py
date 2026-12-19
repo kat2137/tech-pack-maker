@@ -97,6 +97,15 @@ class InStyle(Identified):
     style_id: str = Field(foreign_key="style.id", ondelete="CASCADE", index=True)
 
 
+class CollectionFields(SQLModel):
+    name: Name
+    season: Line = ""
+
+
+class Collection(CollectionFields, Identified, table=True):
+    workspace_id: str = Field(index=True)
+
+
 class StyleFields(SQLModel):
     name: Name
     style_no: Line = ""
@@ -109,6 +118,9 @@ class StyleFields(SQLModel):
     size_range: Line = ""
     description: Text = ""
     garment_type: Line = ""
+    collection_id: str | None = Field(
+        default=None, foreign_key="collection.id", ondelete="SET NULL"
+    )
 
 
 class Style(StyleFields, Identified, table=True):
@@ -124,14 +136,20 @@ class Asset(Identified, table=True):
     height: int
 
 
+class Fill(Point):
+    material_id: str | None = None
+
+
 class FigureFields(SQLModel):
     asset_id: str = Field(foreign_key="asset.id")
     crop: Crop | None = Field(default=None, sa_type=JSON)
+    fills: list[Fill] = Field(default_factory=list, max_length=100, sa_type=JSON)
 
 
 class Figure(FigureFields, InStyle, table=True):
     __table_args__ = (UniqueConstraint("style_id", "view"),)
     view: View
+    outline_closed: bool = True
 
 
 class PageFields(SQLModel):
@@ -156,6 +174,7 @@ class MaterialFields(Checked):
     composition: Line = ""
     color_hex: HexColor | None = None
     swatch_asset_id: str | None = Field(default=None, foreign_key="asset.id")
+    swatch_scale: Annotated[float, Field(ge=0.02, le=1)] = 1
     placement: Line = ""
     quantity: Annotated[float, Field(ge=0)] | None = None
     unit: Line = ""

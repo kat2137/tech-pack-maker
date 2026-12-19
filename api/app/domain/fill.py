@@ -13,6 +13,7 @@ Image = np.ndarray
 class Fabric:
     color_hex: str | None = None
     swatch_png: bytes | None = None
+    swatch_scale: float = 1
 
 
 @dataclass(frozen=True)
@@ -106,7 +107,9 @@ def _area(lines: Image, silhouette: Image, gap: int, patch: Patch) -> Image:
 
 def _paint(cloth: Image, area: Image, fabric: Fabric | None) -> None:
     if fabric and fabric.swatch_png:
-        cv2.copyTo(_tiled(decode(fabric.swatch_png), cloth.shape[:2]), area, cloth)
+        cv2.copyTo(
+            _tiled(decode(fabric.swatch_png), cloth.shape[:2], fabric.swatch_scale), area, cloth
+        )
     elif fabric and fabric.color_hex:
         cv2.copyTo(np.full_like(cloth, _bgr(fabric.color_hex)), area, cloth)
     else:
@@ -118,10 +121,10 @@ def _bgr(color_hex: str) -> tuple[int, int, int]:
     return blue, green, red
 
 
-def _tiled(swatch: Image, size: tuple[int, int]) -> Image:
+def _tiled(swatch: Image, size: tuple[int, int], scale: float) -> Image:
     height, width = size
-    tile_width = max(2, width // 2)
-    tile_height = max(2, round(swatch.shape[0] * tile_width / swatch.shape[1]))
-    tile = cv2.resize(swatch, (tile_width, tile_height), interpolation=cv2.INTER_AREA)
-    bottom, right = max(0, height - tile_height), max(0, width - tile_width)
+    cover = max(height / swatch.shape[0], width / swatch.shape[1]) * scale
+    tile_size = [max(2, round(side * cover + 0.5)) for side in (swatch.shape[1], swatch.shape[0])]
+    tile = cv2.resize(swatch, tile_size, interpolation=cv2.INTER_AREA)
+    bottom, right = max(0, height - tile.shape[0]), max(0, width - tile.shape[1])
     return cv2.copyMakeBorder(tile, 0, bottom, 0, right, cv2.BORDER_REFLECT)[:height, :width]

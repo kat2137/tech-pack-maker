@@ -8,7 +8,6 @@ from app.domain.pages import STANDARD_PAGES, views_on
 from app.models import (
     Callout,
     Figure,
-    FigureFields,
     Material,
     Measurement,
     Page,
@@ -17,8 +16,9 @@ from app.models import (
     View,
     now,
 )
-from app.routes.access import owned_asset, owned_style
-from app.schemas import FigureRead, StyleSummary, TechPack
+from app.routes.access import owned_collection, owned_style
+from app.routes.figures import read_figure
+from app.schemas import StyleCard, TechPack
 from app.workspace import WorkspaceId
 
 router = APIRouter(prefix="/styles", tags=["tech packs"])
@@ -49,7 +49,7 @@ def _tech_pack(session: DbSession, style: Style) -> TechPack:
                 for page in rows_of(session, Page, style.id)
             ],
             "figures": [
-                figure.model_dump()
+                read_figure(figure, materials)
                 for figure in session.exec(select(Figure).where(Figure.style_id == style.id))
             ],
             "materials": [row.model_dump() for row in materials],
@@ -66,15 +66,31 @@ def _tech_pack(session: DbSession, style: Style) -> TechPack:
     )
 
 
-@router.get("", response_model=list[StyleSummary])
+def _card(pack: TechPack) -> StyleCard:
+    return StyleCard(
+        **pack.model_dump(include=set(StyleCard.model_fields)),
+        front=next((figure for figure in pack.figures if figure.view == View.FRONT), None),
+        page_kinds=[page.kind for page in pack.pages],
+        to_confirm_count=len(pack.to_confirm),
+    )
+
+
+def _check_collection(session: DbSession, fields: StyleFields, workspace_id: str) -> None:
+    if fields.collection_id:
+        owned_collection(session, fields.collection_id, workspace_id)
+
+
+@router.get("", response_model=list[StyleCard])
 def list_styles(session: DbSession, workspace_id: WorkspaceId):
-    return session.exec(
+    styles = session.exec(
         select(Style).where(Style.workspace_id == workspace_id).order_by(Style.updated_at.desc())
     ).all()
+    return [_card(_tech_pack(session, style)) for style in styles]
 
 
 @router.post("", status_code=201, response_model=TechPack)
 def create_style(fields: StyleFields, session: DbSession, workspace_id: WorkspaceId):
+    _check_collection(session, fields, workspace_id)
     style = Style(**fields.model_dump(), workspace_id=workspace_id)
     session.add(style)
     session.flush()
@@ -94,6 +110,7 @@ def read_style(style_id: str, session: DbSession, workspace_id: WorkspaceId):
 @router.put("/{style_id}", response_model=TechPack)
 def update_style(style_id: str, fields: StyleFields, session: DbSession, workspace_id: WorkspaceId):
     style = owned_style(session, style_id, workspace_id)
+    _check_collection(session, fields, workspace_id)
     style.sqlmodel_update({**fields.model_dump(), "updated_at": now()})
     session.commit()
     return _tech_pack(session, style)
@@ -103,20 +120,3 @@ def update_style(style_id: str, fields: StyleFields, session: DbSession, workspa
 def delete_style(style_id: str, session: DbSession, workspace_id: WorkspaceId):
     session.delete(owned_style(session, style_id, workspace_id))
     session.commit()
-
-
-@router.put("/{style_id}/figures/{view}", response_model=FigureRead)
-def place_figure(
-    style_id: str, view: View, fields: FigureFields, session: DbSession, workspace_id: WorkspaceId
-):
-    style = owned_style(session, style_id, workspace_id)
-    owned_asset(session, fields.asset_id, workspace_id)
-    existing = session.exec(
-        select(Figure).where(Figure.style_id == style.id, Figure.view == view)
-    ).first()
-    figure = existing or Figure(style_id=style.id, view=view, asset_id=fields.asset_id)
-    figure.sqlmodel_update(fields.model_dump())
-    style.updated_at = now()
-    session.add(figure)
-    session.commit()
-    return figure

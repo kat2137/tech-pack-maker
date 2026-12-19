@@ -1,27 +1,27 @@
-from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 
 from app.database import DbSession
+from app.domain.figures import suggested_figures
 from app.domain.images import UnreadableImage, to_png
 from app.models import Asset
 from app.routes.access import owned_asset
 from app.schemas import AssetRead
+from app.storage import StoredFiles
 from app.workspace import WorkspaceId
 
+FOREVER = {"Cache-Control": "private, max-age=31536000, immutable"}
+
 router = APIRouter(prefix="/assets", tags=["images"])
-
-
-def _path(request: Request, asset_id: str, suffix: str) -> Path:
-    return request.app.state.settings.files_dir / f"{asset_id}{suffix}"
 
 
 @router.post("", status_code=201, response_model=AssetRead)
 def upload(
     request: Request,
     session: DbSession,
+    files: StoredFiles,
     workspace_id: WorkspaceId,
     file: Annotated[UploadFile, File()],
 ):
@@ -39,18 +39,13 @@ def upload(
         width=width,
         height=height,
     )
-    _path(request, asset.id, ".original").write_bytes(data)
-    _path(request, asset.id, ".png").write_bytes(png)
+    files.save(asset.id, data, png)
     session.add(asset)
     session.commit()
-    return asset
+    return {**asset.model_dump(), "figures": suggested_figures(png)}
 
 
 @router.get("/{asset_id}/image", response_class=FileResponse)
-def image(request: Request, asset_id: str, session: DbSession, workspace_id: WorkspaceId):
+def image(asset_id: str, session: DbSession, files: StoredFiles, workspace_id: WorkspaceId):
     asset = owned_asset(session, asset_id, workspace_id)
-    return FileResponse(
-        _path(request, asset.id, ".png"),
-        media_type="image/png",
-        headers={"Cache-Control": "private, max-age=31536000, immutable"},
-    )
+    return FileResponse(files.image_path(asset.id), media_type="image/png", headers=FOREVER)

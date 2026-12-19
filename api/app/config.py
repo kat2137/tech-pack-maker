@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 30_000_000
     max_pixels: int = 60_000_000
     allowed_hosts: list[str] = ["localhost", "127.0.0.1"]
-    allowed_origins: list[str] = ["http://localhost:5173"]
+    web_dir: Path = Path(__file__).parent.parent.parent / "web" / "dist"
 
     @cached_property
     def files_dir(self) -> Path:

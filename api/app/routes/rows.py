@@ -3,15 +3,19 @@ from sqlmodel import SQLModel, func, select
 
 from app.database import DbSession
 from app.domain.checks import after_edit
+from app.domain.options import assumed_fabric
 from app.models import (
     Callout,
     CalloutFields,
+    Knowledge,
     Material,
     MaterialFields,
+    MaterialRole,
     Measurement,
     MeasurementFields,
     Page,
     PageFields,
+    Source,
     now,
 )
 from app.routes.access import owned_asset, owned_style
@@ -23,6 +27,16 @@ def _check_swatch(session: DbSession, fields: SQLModel, workspace_id: str) -> No
     swatch_id = getattr(fields, "swatch_asset_id", None)
     if swatch_id:
         owned_asset(session, swatch_id, workspace_id)
+
+
+def _with_assumptions(session: DbSession, fields: SQLModel, workspace_id: str) -> SQLModel:
+    if not isinstance(fields, MaterialFields) or fields.role != MaterialRole.MAIN:
+        return fields
+    entries = session.exec(select(Knowledge).where(Knowledge.workspace_id == workspace_id))
+    fabric = "" if fields.construction else assumed_fabric(fields.name, entries)
+    if not fabric:
+        return fields
+    return fields.model_copy(update={"construction": fabric, "source": Source.INFERRED})
 
 
 def _row_routes[Fields: SQLModel](
@@ -42,6 +56,7 @@ def _row_routes[Fields: SQLModel](
     def add(style_id: str, fields: fields_type, session: DbSession, workspace_id: WorkspaceId):
         style = owned_style(session, style_id, workspace_id)
         _check_swatch(session, fields, workspace_id)
+        fields = _with_assumptions(session, fields, workspace_id)
         last = session.exec(
             select(func.max(model.position)).where(model.style_id == style_id)
         ).one()
