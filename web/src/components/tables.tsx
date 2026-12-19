@@ -25,7 +25,7 @@ function ImageCell({ material, height, onFile }: { material: Material; height: n
   return (
     <label className={`imagecell ${hot ? 'hot' : ''}`} style={{ height }} title="Click or drop an image" onDragOver={e => { e.preventDefault(); setHot(true) }} onDragLeave={() => setHot(false)}
       onDrop={e => { e.preventDefault(); setHot(false); if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]) }}>
-      {material.swatch_asset_id ? <img src={assetUrl(material.swatch_asset_id)} alt={material.name} /> : material.color_hex ? <span style={{ background: material.color_hex }} /> : <em className="noprint">+ image</em>}
+      {material.swatch_asset_id ? <img className={material.role === 'label' ? 'whole' : undefined} src={assetUrl(material.swatch_asset_id)} alt={material.name} /> : material.color_hex ? <span style={{ background: material.color_hex }} /> : <em className="noprint">+ image</em>}
       <input type="file" hidden accept=".png,.jpg,.jpeg" onChange={e => e.target.files?.[0] && onFile(e.target.files[0])} />
     </label>
   )
