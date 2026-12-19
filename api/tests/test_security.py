@@ -44,3 +44,10 @@ def test_a_row_cannot_be_edited_through_another_style(client, add):
 
 def test_requests_for_an_unknown_host_are_refused(client):
     assert client.get("/styles", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_another_website_cannot_send_changes(client):
+    headers = {"origin": "https://evil.example"}
+    assert client.post("/styles", json={"name": "Hi"}, headers=headers).status_code == 403
+    own = {"origin": "http://localhost:8000"}
+    assert client.post("/styles", json={"name": "Hi"}, headers=own).status_code == 201

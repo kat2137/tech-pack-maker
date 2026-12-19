@@ -1,17 +1,30 @@
 from io import BytesIO
 
+import cv2
+import numpy as np
 import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
 from app.config import Settings
 from app.main import create_app
 from app.workspace import current_workspace
-from fastapi.testclient import TestClient
-from PIL import Image
 
 
 def png_bytes(size=(200, 300), color="white"):
     buffer = BytesIO()
     Image.new("RGB", size, color).save(buffer, "PNG")
     return buffer.getvalue()
+
+
+def drawing(size=(400, 300), boxes=((50, 50, 250, 350),), gap=0):
+    width, height = size[1], size[0]
+    canvas = np.full((height, width, 3), 255, np.uint8)
+    for left, top, right, bottom in boxes:
+        cv2.rectangle(canvas, (left, top), (right, bottom), (0, 0, 0), 3)
+        if gap:
+            canvas[top - 3 : top + 4, left + 60 : left + 60 + gap] = 255
+    return cv2.imencode(".png", canvas)[1].tobytes()
 
 
 @pytest.fixture
@@ -21,7 +34,7 @@ def app(tmp_path):
 
 @pytest.fixture
 def client(app):
-    with TestClient(app, base_url="http://localhost") as test_client:
+    with TestClient(app, base_url="http://localhost/api/") as test_client:
         yield test_client
 
 
