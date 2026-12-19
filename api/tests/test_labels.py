@@ -172,3 +172,13 @@ def test_a_label_page_remembers_which_drawing_it_shows(client, style, pack):
     body = {**page, "focus": "inner_back"}
     saved = client.put(f"/styles/{style['id']}/pages/{page['id']}", json=body).json()
     assert saved["focus"] == "inner_back"
+
+
+def test_labels_in_the_same_place_do_not_cover_each_other(garment, add, place, pack):
+    for name in ("Main label", "Size label", "Care label", "Second care label"):
+        place(add("materials", role="label", name=name), view="back")
+    spots = [callout["targets"][0] for callout in pack()["callouts"]]
+    neck = sorted(target["y"] for target in spots if target["x"] == 0.5)
+    seam = sorted(target["y"] for target in spots if target["x"] != 0.5)
+    assert neck[1] - neck[0] > 0.06
+    assert seam[1] - seam[0] > 0.1
