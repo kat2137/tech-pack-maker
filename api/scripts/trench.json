@@ -1,0 +1,476 @@
+{
+ "style": {
+  "name": "Navy suede trench",
+  "brand": "Pack",
+  "season": "AW27",
+  "technical_designer": "Katarzyna Długosz",
+  "sample_size": "S",
+  "size_range": "S - L",
+  "garment_type": "coat",
+  "description": "A navy suede wrap coat with funnel neck, internal snap buttons and a belt. Tailored on the front with shoulder epaulettes and pocket flaps. Fully lined."
+ },
+ "figures": {
+  "front": {
+   "page": 2,
+   "crop": {
+    "x": 0.2481,
+    "y": 0.2842,
+    "width": 0.2652,
+    "height": 0.6167
+   }
+  },
+  "back": {
+   "page": 2,
+   "crop": {
+    "x": 0.5304,
+    "y": 0.2902,
+    "width": 0.2609,
+    "height": 0.6143
+   }
+  },
+  "inner_front": {
+   "page": 3,
+   "crop": {
+    "x": 0.1129,
+    "y": 0.2515,
+    "width": 0.1925,
+    "height": 0.4438
+   }
+  },
+  "inner_back": {
+   "page": 3,
+   "crop": {
+    "x": 0.3097,
+    "y": 0.4087,
+    "width": 0.2104,
+    "height": 0.4837
+   }
+  }
+ },
+ "materials": [
+  {
+   "role": "main",
+   "name": "Navy suede",
+   "construction": "suede",
+   "color_hex": "#1F2438"
+  },
+  {
+   "role": "lining",
+   "name": "Satin lining",
+   "composition": "100% viscose rayon",
+   "color_hex": "#14161F"
+  },
+  {
+   "role": "trim",
+   "name": "Snap buttons",
+   "placement": "Inner lapel",
+   "quantity": 3,
+   "unit": "pcs"
+  },
+  {
+   "role": "thread",
+   "name": "70 waxed thread",
+   "placement": "Main bodice"
+  },
+  {
+   "role": "thread",
+   "name": "120 navy thread",
+   "placement": "Lining"
+  }
+ ],
+ "callouts": [
+  {
+   "text": "Funnel neck collar topstitched 1mm from the edge, bagged out in self",
+   "element": "collar",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.539,
+     "y": 0.065
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Epaulettes edgestitched, button attached 3cm from shoulder seam",
+   "element": "epaulette",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.655,
+     "y": 0.069
+    },
+    {
+     "view": "back",
+     "x": 0.344,
+     "y": 0.075
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Chest seams topstitched",
+   "element": "seam",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.339,
+     "y": 0.224
+    },
+    {
+     "view": "front",
+     "x": 0.655,
+     "y": 0.224
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Belt edgestitched & bagged out",
+   "element": "belt",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.435,
+     "y": 0.335
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Cuffs finished with cuff facing",
+   "element": "cuffs",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.032,
+     "y": 0.469
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Flap pockets edgestitched, bagged out",
+   "element": "pocket",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.326,
+     "y": 0.422
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Pockets in between lining & self, overlocked",
+   "element": "pocket",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.726,
+     "y": 0.461
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Bottom panel topstitched",
+   "element": "seam",
+   "targets": [
+    {
+     "view": "front",
+     "x": 0.281,
+     "y": 0.614
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Back seam topstitched",
+   "element": "seam",
+   "targets": [
+    {
+     "view": "back",
+     "x": 0.498,
+     "y": 0.211
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Sleeve seams topstitched",
+   "element": "sleeve",
+   "targets": [
+    {
+     "view": "back",
+     "x": 0.807,
+     "y": 0.266
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Cuff belts topstitched",
+   "element": "cuffs",
+   "targets": [
+    {
+     "view": "back",
+     "x": 0.997,
+     "y": 0.429
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Belt loop aligned with sleeve seam",
+   "element": "belt_loops",
+   "targets": [
+    {
+     "view": "back",
+     "x": 0.918,
+     "y": 0.472
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Back slit topstitched",
+   "element": "slit",
+   "targets": [
+    {
+     "view": "back",
+     "x": 0.498,
+     "y": 0.63
+    },
+    {
+     "view": "back",
+     "x": 0.534,
+     "y": 0.785
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Hem finished with facing, edgestitched",
+   "element": "hem",
+   "targets": [
+    {
+     "view": "back",
+     "x": 0.82,
+     "y": 0.949
+    }
+   ],
+   "internal": false
+  },
+  {
+   "text": "Sleeves and bodice fully lined",
+   "element": null,
+   "targets": [],
+   "internal": false
+  },
+  {
+   "text": "3 snap buttons attached internally",
+   "element": "fastener",
+   "targets": [
+    {
+     "view": "inner_front",
+     "x": 0.471,
+     "y": 0.093
+    },
+    {
+     "view": "inner_front",
+     "x": 0.471,
+     "y": 0.229
+    },
+    {
+     "view": "inner_front",
+     "x": 0.471,
+     "y": 0.373
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "Lining tacked to self",
+   "element": "lining",
+   "targets": [
+    {
+     "view": "inner_front",
+     "x": 0.733,
+     "y": 0.114
+    },
+    {
+     "view": "inner_front",
+     "x": 0.693,
+     "y": 0.259
+    },
+    {
+     "view": "inner_front",
+     "x": 0.658,
+     "y": 0.346
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "Lining attached to cuff facing with hand cross-stitch",
+   "element": "cuffs",
+   "targets": [
+    {
+     "view": "inner_front",
+     "x": 0.067,
+     "y": 0.466
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "Front facing attached to hem facing and topstitched with twin needle",
+   "element": "facing",
+   "targets": [
+    {
+     "view": "inner_front",
+     "x": 0.502,
+     "y": 0.896
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "Hanging loop sewn in between internal collar and facing",
+   "element": "collar",
+   "targets": [
+    {
+     "view": "inner_back",
+     "x": 0.533,
+     "y": 0.07
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "Lining attached to back facing",
+   "element": "facing",
+   "targets": [
+    {
+     "view": "inner_back",
+     "x": 0.581,
+     "y": 0.115
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "CB lining pleat",
+   "element": "lining",
+   "targets": [
+    {
+     "view": "inner_back",
+     "x": 0.52,
+     "y": 0.158
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "Lining seams all bagged out",
+   "element": "lining",
+   "targets": [
+    {
+     "view": "inner_back",
+     "x": 0.837,
+     "y": 0.343
+    },
+    {
+     "view": "inner_back",
+     "x": 0.789,
+     "y": 0.535
+    },
+    {
+     "view": "inner_back",
+     "x": 0.52,
+     "y": 0.618
+    }
+   ],
+   "internal": true
+  },
+  {
+   "text": "Lining attached to hem facing by hand cross-stitch",
+   "element": "hem",
+   "targets": [
+    {
+     "view": "inner_back",
+     "x": 0.752,
+     "y": 0.925
+    }
+   ],
+   "internal": true
+  }
+ ],
+ "measurements": [
+  {
+   "name": "Front lapel depth",
+   "tolerance_cm": 1
+  },
+  {
+   "name": "Front chest width",
+   "tolerance_cm": 1
+  },
+  {
+   "name": "Full sleeve length",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Back depth",
+   "tolerance_cm": 1
+  },
+  {
+   "name": "Shoulder width",
+   "tolerance_cm": 1
+  },
+  {
+   "name": "Shoulder from sleeve to collar stand",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Side seam",
+   "tolerance_cm": 1
+  },
+  {
+   "name": "Back slit",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Back collar",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Epaulette length",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Cuff thickness",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Pocket opening",
+   "tolerance_cm": null
+  },
+  {
+   "name": "Half waist",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Collar from lapel to side seam",
+   "tolerance_cm": 0.5
+  },
+  {
+   "name": "Hem from front lapel to back slit",
+   "tolerance_cm": 1
+  },
+  {
+   "name": "Belt length",
+   "tolerance_cm": 1
+  }
+ ]
+}
