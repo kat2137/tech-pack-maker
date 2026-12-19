@@ -77,29 +77,31 @@ def _sized(square: Image) -> Image:
 
 
 def outlined(drawing: Image) -> Image:
-    silhouette = _silhouette(_lines(drawing), _gap(drawing))
-    contours = cv2.findContours(silhouette, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]
+    contours = cv2.findContours(silhouette(drawing), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]
     paper = np.full_like(drawing, 255)
     thickness = max(2, _gap(drawing))
     return cv2.drawContours(paper, contours, -1, (0, 0, 0), thickness, cv2.LINE_AA)
 
 
+def silhouette(drawing: Image) -> Image:
+    return _silhouette(_lines(drawing), _gap(drawing))
+
+
 def outline_closed(drawing: Image) -> bool:
-    silhouette = _silhouette(_lines(drawing), _gap(drawing))
     ink = cv2.findNonZero(_lines(drawing))
     if ink is None:
         return False
     _, _, width, height = cv2.boundingRect(ink)
-    return cv2.countNonZero(silhouette) > OPEN_OUTLINE_SHARE * width * height
+    return cv2.countNonZero(silhouette(drawing)) > OPEN_OUTLINE_SHARE * width * height
 
 
 def filled(drawing: Image, base: Fabric | None, patches: list[Patch]) -> Image:
     lines, gap = _lines(drawing), _gap(drawing)
-    silhouette = _silhouette(lines, gap)
+    body = _silhouette(lines, gap)
     cloth = np.full_like(drawing, 255)
-    _paint(cloth, silhouette, base)
+    _paint(cloth, body, base)
     for patch in patches:
-        _paint(cloth, _area(lines, silhouette, gap, patch), patch.fabric)
+        _paint(cloth, _area(lines, body, gap, patch), patch.fabric)
     return cv2.multiply(cloth, drawing, scale=1 / 255)
 
 
@@ -135,14 +137,14 @@ def _silhouette(lines: Image, gap: int) -> Image:
     return cv2.bitwise_or(cv2.bitwise_not(paper)[margin:-margin, margin:-margin], lines)
 
 
-def _area(lines: Image, silhouette: Image, gap: int, patch: Patch) -> Image:
+def _area(lines: Image, body: Image, gap: int, patch: Patch) -> Image:
     height, width = lines.shape
     seed = min(width - 1, int(patch.x * width)), min(height - 1, int(patch.y * height))
     walls = _grown(lines, gap)
     if not walls[seed[1], seed[0]]:
-        return cv2.bitwise_and(_grown(_flooded(walls, seed), gap + 1), silhouette)
+        return cv2.bitwise_and(_grown(_flooded(walls, seed), gap + 1), body)
     if not lines[seed[1], seed[0]]:
-        return cv2.bitwise_and(_grown(_flooded(lines, seed), 1), silhouette)
+        return cv2.bitwise_and(_grown(_flooded(lines, seed), 1), body)
     return np.zeros_like(lines)
 
 

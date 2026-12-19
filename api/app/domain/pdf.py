@@ -6,6 +6,8 @@ import pypdfium2
 import pypdfium2.raw as raw
 from PIL import Image
 
+from app.domain.label_sizes import page_size, sizes_in
+
 LONG_SIDE = 4200
 PDFIUM_IS_SINGLE_THREADED = Lock()
 COLOURFUL = 60
@@ -21,15 +23,18 @@ class NoSuchPage(ValueError):
     pass
 
 
-def pdf_page(data: bytes, number: int, clean: bool) -> tuple[Image.Image, int]:
+def pdf_page(
+    data: bytes, number: int, clean: bool
+) -> tuple[Image.Image, int, list[tuple[float, float]]]:
     with PDFIUM_IS_SINGLE_THREADED, pypdfium2.PdfDocument(data) as document:
         if not 1 <= number <= len(document):
             raise NoSuchPage(f"This PDF has {len(document)} pages.")
         page = document[number - 1]
+        sizes = sizes_in(page.get_textpage().get_text_bounded()) or page_size(*page.get_size())
         if clean:
             _remove_notes(page)
         scale = LONG_SIDE / max(page.get_size())
-        return page.render(scale=scale).to_pil(), len(document)
+        return page.render(scale=scale).to_pil(), len(document), sizes
 
 
 def _remove_notes(page: pypdfium2.PdfPage) -> None:

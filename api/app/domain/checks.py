@@ -2,7 +2,16 @@ from typing import Any
 
 from app.models import Checked, Source
 
-NOT_CONTENT = {"source", "confirmed", "position", "lines", "targets", "strokes"}
+NOT_CONTENT = {
+    "source",
+    "confirmed",
+    "position",
+    "lines",
+    "targets",
+    "strokes",
+    "marker_width",
+    "marker_angle",
+}
 
 
 def needs_check(row: Checked) -> bool:

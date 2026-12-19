@@ -131,13 +131,14 @@ def figure_image(
     files: StoredFiles,
     workspace_id: WorkspaceId,
     show_fabric: Annotated[bool, Query(alias="filled")] = True,
+    outline: bool = False,
 ):
     owned_style(session, style_id, workspace_id)
     figure = find_figure(session, style_id, view)
     if figure is None:
         raise HTTPException(404, "Figure not found")
     picture = cropped(decode(files.image(figure.asset_id)), figure.crop)
-    if figure.outline_only:
+    if figure.outline_only or outline:
         picture = outlined(picture)
     if show_fabric:
         materials = _materials(session, style_id)

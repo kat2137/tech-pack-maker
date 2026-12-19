@@ -5,8 +5,9 @@ from fastapi.responses import FileResponse
 
 from app.database import DbSession
 from app.domain.figures import suggested_figures
+from app.domain.fill import cropped, decode, encode
 from app.domain.images import UnreadableImage, to_png
-from app.models import Asset
+from app.models import Asset, Crop
 from app.routes.access import owned_asset
 from app.schemas import AssetRead
 from app.storage import StoredFiles
@@ -48,7 +49,25 @@ def upload(
         **asset.model_dump(),
         "figures": suggested_figures(converted.png),
         "page_count": converted.page_count,
+        "sizes_cm": [{"width": width, "height": height} for width, height in converted.sizes_cm],
     }
+
+
+@router.post("/{asset_id}/crop", status_code=201, response_model=AssetRead)
+def crop(
+    asset_id: str, area: Crop, session: DbSession, files: StoredFiles, workspace_id: WorkspaceId
+):
+    whole = owned_asset(session, asset_id, workspace_id)
+    part = cropped(decode(files.image(whole.id)), area.model_dump())
+    height, width = part.shape[:2]
+    asset = Asset(
+        workspace_id=workspace_id, original_name=whole.original_name, width=width, height=height
+    )
+    png = encode(part)
+    files.save(asset.id, png, png)
+    session.add(asset)
+    session.commit()
+    return asset
 
 
 @router.get("/{asset_id}/image", response_class=FileResponse)

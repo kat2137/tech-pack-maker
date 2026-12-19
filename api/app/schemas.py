@@ -25,6 +25,11 @@ from app.models import (
 )
 
 
+class SizeCm(SQLModel):
+    width: float
+    height: float
+
+
 class AssetRead(SQLModel):
     id: str
     original_name: str
@@ -32,6 +37,7 @@ class AssetRead(SQLModel):
     height: int
     figures: list[Crop] = []
     page_count: int = 1
+    sizes_cm: list[SizeCm] = []
 
 
 class CollectionRead(CollectionFields):
@@ -109,6 +115,12 @@ class Placement(SQLModel):
     y: Fraction = 0.5
     size: Annotated[float, Field(gt=0.01, le=1)] = 0.25
     mirrored: bool = False
+
+
+class LabelFocus(SQLModel):
+    view: View = View.FRONT
+    detail_id: str | None = None
+    inside: bool = False
 
 
 class ImportResult(SQLModel):

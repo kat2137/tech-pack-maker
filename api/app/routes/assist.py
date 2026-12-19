@@ -1,7 +1,9 @@
 from fastapi import APIRouter
 
 from app.database import DbSession
+from app.domain.labels import attached
 from app.models import (
+    Knowledge,
     KnowledgeKind,
     Material,
     MaterialRole,
@@ -17,6 +19,13 @@ from app.workspace import WorkspaceId
 router = APIRouter(prefix="/styles/{style_id}", tags=["assistance"])
 
 
+def _usual(entry: Knowledge) -> dict[str, str]:
+    if entry.role != MaterialRole.LABEL:
+        return {"name": entry.text[:200], "placement": entry.placement}
+    name, placement, attachment = attached(entry.text[:200], entry.placement)
+    return {"name": name, "placement": placement, "attachment": attachment}
+
+
 @router.post("/materials/assume", status_code=201, response_model=list[MaterialRead])
 def assume_materials(
     style_id: str, session: DbSession, workspace_id: WorkspaceId, role: MaterialRole | None = None
@@ -25,22 +34,22 @@ def assume_materials(
     listed = rows_of(session, Material, style_id)
     names = {row.name.casefold() for row in listed}
     usual = suggest(style_id, KnowledgeKind.BOM, session, workspace_id)
+    wanted = [(entry, _usual(entry)) for entry in reversed(usual) if role in (None, entry.role)]
     fresh = {
-        entry.text.casefold(): entry
-        for entry in reversed(usual)
-        if entry.text.casefold() not in names and role in (None, entry.role)
+        facts["name"].casefold(): (entry.role or MaterialRole.TRIM, facts)
+        for entry, facts in wanted
+        if facts["name"].casefold() not in names
     }
     last = max((row.position for row in listed), default=0)
     added = [
         Material(
             style_id=style_id,
-            role=entry.role or MaterialRole.TRIM,
-            name=entry.text[:200],
-            placement=entry.placement,
+            role=usual_role,
+            **facts,
             source=Source.INFERRED,
             position=last + step,
         )
-        for step, entry in enumerate(reversed(fresh.values()), 1)
+        for step, (usual_role, facts) in enumerate(reversed(fresh.values()), 1)
     ]
     session.add_all(added)
     style.updated_at = now()

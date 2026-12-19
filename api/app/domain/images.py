@@ -8,9 +8,11 @@ from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 from PIL import Image, ImageOps
 
+from app.domain.label_sizes import svg_size
 from app.domain.pdf import NoSuchPage, pdf_page
 
 LONG_SIDE = 3000
+SCREEN_DPI = 96
 EXTERNAL_CSS = re.compile(r"@import|url\(\s*['\"]?(?!#|data:|['\"])", re.IGNORECASE)
 
 
@@ -24,23 +26,20 @@ class Converted:
     width: int
     height: int
     page_count: int
+    sizes_cm: list[tuple[float, float]]
 
 
 def to_png(data: bytes, max_pixels: int, page: int = 1, clean: bool = False) -> Converted:
     if data.startswith(b"%PDF-"):
-        decoded, page_count = _pdf(data, page, clean)
+        decoded, page_count, sizes = _pdf(data, page, clean)
+    elif b"<svg" in data[:20_000]:
+        decoded, page_count, sizes = _svg(data), 1, svg_size(data)
     else:
-        decoded, page_count = _decode(data, max_pixels), 1
+        decoded, page_count, sizes = _photo(data, max_pixels), 1, []
     image = _on_white(decoded)
     buffer = BytesIO()
     image.save(buffer, "PNG", compress_level=3)
-    return Converted(buffer.getvalue(), image.width, image.height, page_count)
-
-
-def _decode(data: bytes, max_pixels: int) -> Image.Image:
-    if b"<svg" in data[:20_000]:
-        return _svg(data)
-    return _photo(data, max_pixels)
+    return Converted(buffer.getvalue(), image.width, image.height, page_count, sizes)
 
 
 def _photo(data: bytes, max_pixels: int) -> Image.Image:
@@ -54,7 +53,7 @@ def _photo(data: bytes, max_pixels: int) -> Image.Image:
     return ImageOps.exif_transpose(image)
 
 
-def _pdf(data: bytes, page: int, clean: bool) -> tuple[Image.Image, int]:
+def _pdf(data: bytes, page: int, clean: bool) -> tuple[Image.Image, int, list[tuple[float, float]]]:
     try:
         return pdf_page(data, page, clean)
     except NoSuchPage as error:
@@ -69,7 +68,7 @@ def _svg(data: bytes) -> Image.Image:
         if any(_loads_external_file(node) for node in root.iter()):
             raise UnreadableImage("The SVG links to other files. Embed them and export again.")
         rendered = resvg_py.svg_to_bytes(
-            svg_string=data.decode(), width=LONG_SIDE, height=LONG_SIDE
+            svg_string=data.decode(), width=LONG_SIDE, height=LONG_SIDE, dpi=SCREEN_DPI
         )
     except (ElementTree.ParseError, DefusedXmlException, UnicodeDecodeError) as error:
         raise UnreadableImage("The SVG could not be read safely.") from error

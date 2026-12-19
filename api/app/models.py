@@ -200,6 +200,7 @@ class Detail(DetailFields, InStyle, table=True):
 class PageFields(SQLModel):
     kind: PageKind
     title: Line = ""
+    focus: Line = ""
     position: int = 0
 
 
@@ -220,6 +221,11 @@ class MaterialFields(Checked):
     unit: Line = ""
     size: Line = ""
     notes: Text = ""
+    width_cm: Annotated[float, Field(gt=0, le=100)] | None = None
+    height_cm: Annotated[float, Field(gt=0, le=100)] | None = None
+    attachment: Line = ""
+    marker_width: Annotated[float, Field(ge=0.02, le=0.6)] = 0.14
+    marker_angle: Annotated[float, Field(ge=-180, le=180)] = 0
     position: int = 0
 
 
