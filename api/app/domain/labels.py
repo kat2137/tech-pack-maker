@@ -17,6 +17,16 @@ METHODS = (
 )
 
 
+PURPOSES = (re.compile(r"\b(main|brand)\b", re.IGNORECASE), re.compile(r"\bcare\b", re.IGNORECASE))
+
+
+def already_covered(name: str, others: list[str]) -> bool:
+    return any(
+        purpose.search(name) and any(purpose.search(other) for other in others)
+        for purpose in PURPOSES
+    )
+
+
 def attached(name: str, placement: str) -> tuple[str, str, str]:
     for pattern, method in METHODS:
         if pattern.search(f"{name} {placement}"):

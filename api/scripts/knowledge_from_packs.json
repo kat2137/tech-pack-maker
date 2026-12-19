@@ -5900,5 +5900,31 @@
   "seen_in": 1,
   "origin": "extracted",
   "reviewed": false
+ },
+ {
+  "kind": "bom",
+  "element": null,
+  "garment_type": null,
+  "text": "Main label",
+  "role": "label",
+  "placement": "CB neck, edgestitched",
+  "fabric": null,
+  "source_ref": "General",
+  "seen_in": 1,
+  "origin": "written",
+  "reviewed": false
+ },
+ {
+  "kind": "bom",
+  "element": null,
+  "garment_type": null,
+  "text": "Care label",
+  "role": "label",
+  "placement": "Left side seam",
+  "fabric": null,
+  "source_ref": "General",
+  "seen_in": 1,
+  "origin": "written",
+  "reviewed": false
  }
 ]

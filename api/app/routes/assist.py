@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.database import DbSession
-from app.domain.labels import attached
+from app.domain.labels import already_covered, attached
 from app.models import (
     Knowledge,
     KnowledgeKind,
@@ -34,7 +34,21 @@ def assume_materials(
     listed = rows_of(session, Material, style_id)
     names = {row.name.casefold() for row in listed}
     usual = suggest(style_id, KnowledgeKind.BOM, session, workspace_id)
-    wanted = [(entry, _usual(entry)) for entry in reversed(usual) if role in (None, entry.role)]
+    labels = [entry for entry in usual if entry.role == MaterialRole.LABEL]
+    specific = [
+        *(row.name for row in listed if row.role == MaterialRole.LABEL),
+        *(entry.text for entry in labels if entry.garment_type),
+    ]
+    repeated = {
+        entry.id
+        for entry in labels
+        if not entry.garment_type and already_covered(entry.text, specific)
+    }
+    wanted = [
+        (entry, _usual(entry))
+        for entry in reversed(usual)
+        if role in (None, entry.role) and entry.id not in repeated
+    ]
     fresh = {
         facts["name"].casefold(): (entry.role or MaterialRole.TRIM, facts)
         for entry, facts in wanted
