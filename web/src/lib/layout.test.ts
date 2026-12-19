@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import trench from '../../../api/scripts/trench.json'
-import { arrowGeometry, arrowsCross, fitPair, placeCallouts, wrap, type LabelInput, type Rect } from './layout'
+import { arrowGeometry, arrowsCross, arrowToBox, fitPair, placeCallouts, wrap, type LabelInput, type Rect } from './layout'
 type View = 'front' | 'back' | 'inner_front' | 'inner_back'
 
 const AREA: Rect = { x: 24, y: 140, w: 992, h: 560 }
@@ -77,4 +77,16 @@ test('a very short arrow keeps its head inside its own length', () => {
   const { shaftEnd, head } = arrowGeometry([100, 0], [92, 0], 1.2)
   const xs = [...head.matchAll(/[ML](-?[\d.]+)/g)].map(m => Number(m[1]))
   expect(Math.max(shaftEnd[0], ...xs)).toBeLessThanOrEqual(100)
+})
+
+describe('arrowToBox', () => {
+  const label: Rect = { x: 100, y: 50, w: 40, h: 20 }
+  test('stops at the nearest side of the label', () => {
+    expect(arrowToBox([0, 60], label)).toEqual([100, 60])
+    expect(arrowToBox([300, 60], label)).toEqual([140, 60])
+    expect(arrowToBox([120, 200], label)).toEqual([120, 70])
+  })
+  test('points at the centre when it starts inside', () => {
+    expect(arrowToBox([118, 58], label)).toEqual([120, 60])
+  })
 })
