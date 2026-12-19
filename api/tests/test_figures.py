@@ -156,3 +156,19 @@ def test_a_swatch_covers_the_garment_once_and_repeats_when_scaled_down(
     client.put(url, json={**fabric, "swatch_scale": 0.25})
     repeated = [at(picture(), 0.5, y) for y in (0.2, 0.3, 0.45, 0.55, 0.7)]
     assert repeated == [NAVY_BGR, NAVY_BGR, RED_BGR, RED_BGR, NAVY_BGR]
+
+
+def test_a_frame_around_the_page_is_not_a_figure(upload):
+    framed = drawing((400, 800), ((5, 5, 795, 395), (60, 50, 300, 350), (450, 50, 700, 350)))
+    figures = upload(framed).json()["figures"]
+    assert [round(figure["width"], 1) for figure in figures] == [0.3, 0.3]
+
+
+def test_a_thin_line_beside_the_garment_is_not_a_figure(upload):
+    lined = drawing((400, 500), ((50, 50, 250, 350), (400, 60, 402, 340)))
+    assert len(upload(lined).json()["figures"]) == 1
+
+
+def test_garments_that_almost_touch_are_still_split(upload):
+    close = drawing((400, 800), ((50, 50, 390, 350), (402, 50, 750, 350)))
+    assert len(upload(close).json()["figures"]) == 2
