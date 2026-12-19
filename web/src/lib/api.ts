@@ -1,46 +1,50 @@
-// Boundary to the backend. Everything here is a stub returning sample data until the detection
-// service and the finish-suggestion table exist. Replace the bodies; keep the signatures.
-import type { Callout, Garment, Source } from './types'
-import { SAMPLE_CALLOUTS } from '../data/mock'
+import type {
+  Asset, CalloutFields, Collection, Figure, FigureFields, Knowledge, MaterialFields, Options, PageFields, StyleCard, StyleFields, TechPack, View,
+} from './types'
 
-export interface Detected {
-  label: string
-  detail: string
-  source: Source
-  /** Box in image-relative units (0..1), when the detector provides one. */
-  box?: [number, number, number, number]
+const OFFLINE = 'The server is not answering. Check that it is still running in the terminal.'
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const form = body instanceof FormData ? body : null
+  const response = await fetch(`/api${path}`, {
+    method,
+    headers: body && !form ? { 'Content-Type': 'application/json' } : undefined,
+    body: form ?? (body ? JSON.stringify(body) : undefined),
+  }).catch(() => { throw new Error(OFFLINE) })
+  if (!response.ok) throw new Error(await reason(response))
+  return response.status === 204 ? (undefined as T) : response.json()
 }
 
-export interface Detection {
-  garment: Garment
-  garmentLabel: string
-  elements: Detected[]
-  /** True when this came from the stub rather than a model. */
-  sample: boolean
+async function reason(response: Response): Promise<string> {
+  const detail = await response.json().then(body => body.detail, () => null)
+  if (typeof detail === 'string') return detail
+  return Array.isArray(detail) ? detail.map(item => item.msg).join('. ') : OFFLINE
 }
 
-const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
+export interface RowFields { materials: MaterialFields; callouts: CalloutFields; measurements: object; pages: PageFields }
+export type RowKind = keyof RowFields
 
-/** POST /detect with the PNG. Stub: a fixed woven-shirt result. */
-export async function detect(_png: string, withBoxes: boolean): Promise<Detection> {
-  await wait(900)
-  const b = (x: number, y: number, w: number, h: number) => (withBoxes ? ([x, y, w, h] as [number, number, number, number]) : undefined)
-  return {
-    garment: 'shirt',
-    garmentLabel: 'Woven shirt',
-    sample: true,
-    elements: [
-      { label: 'Collar', detail: 'two-piece, with band', source: 'observed', box: b(0.385, 0.07, 0.23, 0.11) },
-      { label: 'Placket', detail: 'box, 7 buttons', source: 'observed', box: b(0.47, 0.14, 0.06, 0.82) },
-      { label: 'Pocket', detail: 'patch, pointed', source: 'observed', box: b(0.54, 0.24, 0.12, 0.13) },
-      { label: 'Cuffs', detail: 'barrel, 1 button', source: 'observed', box: b(0.11, 0.63, 0.11, 0.13) },
-      { label: 'Hem', detail: 'shirttail, edge unclear', source: 'inferred', box: b(0.32, 0.83, 0.36, 0.16) },
-    ],
-  }
+export const api = {
+  options: () => call<Options>('GET', '/options'),
+  collections: () => call<Collection[]>('GET', '/collections'),
+  addCollection: (name: string) => call<Collection>('POST', '/collections', { name }),
+  styles: () => call<StyleCard[]>('GET', '/styles'),
+  style: (id: string) => call<TechPack>('GET', `/styles/${id}`),
+  addStyle: (fields: Partial<StyleFields> & { name: string }) => call<TechPack>('POST', '/styles', fields),
+  saveStyle: (id: string, fields: StyleFields) => call<TechPack>('PUT', `/styles/${id}`, fields),
+  deleteStyle: (id: string) => call<void>('DELETE', `/styles/${id}`),
+  upload: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return call<Asset>('POST', '/assets', form)
+  },
+  placeFigure: (id: string, view: View, fields: Partial<FigureFields> & { asset_id: string }) => call<Figure>('PUT', `/styles/${id}/figures/${view}`, fields),
+  addRow: <K extends RowKind>(id: string, kind: K, fields: Partial<RowFields[K]>) => call<RowFields[K] & { id: string }>('POST', `/styles/${id}/${kind}`, fields),
+  saveRow: <K extends RowKind>(id: string, kind: K, row: RowFields[K] & { id: string }) => call<RowFields[K] & { id: string }>('PUT', `/styles/${id}/${kind}/${row.id}`, row),
+  deleteRow: (id: string, kind: RowKind, rowId: string) => call<void>('DELETE', `/styles/${id}/${kind}/${rowId}`),
+  suggestions: (id: string, element: string) => call<Knowledge[]>('GET', `/styles/${id}/suggestions?kind=callout&element=${encodeURIComponent(element)}`),
 }
 
-/** POST /generate: detection + style details -> callouts with ranked alternatives. Stub. */
-export async function generateCallouts(garment: Garment, _fabric: string): Promise<Callout[]> {
-  await wait(600)
-  return structuredClone(SAMPLE_CALLOUTS[garment])
-}
+export const assetUrl = (assetId: string) => `/api/assets/${assetId}/image`
+export const figureUrl = (styleId: string, figure: Pick<Figure, 'view' | 'image_key'>, filled: boolean) =>
+  `/api/styles/${styleId}/figures/${figure.view}/image?filled=${filled}&key=${figure.image_key}`

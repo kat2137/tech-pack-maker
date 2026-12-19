@@ -2,22 +2,22 @@ import type { components } from './schema'
 
 type Schemas = components['schemas']
 
-export type TechPack = Schemas['TechPack']
+export type TechPack = Omit<Schemas['TechPack'], 'callouts' | 'figures'> & { callouts: Callout[]; figures: Figure[] }
 export type StyleCard = Schemas['StyleCard']
 export type StyleFields = Schemas['StyleFields']
-export type Figure = Schemas['FigureRead']
+export type Figure = Required<Schemas['FigureRead']>
 export type FigureFields = Schemas['FigureFields']
 export type Crop = Schemas['Crop']
 export type Material = Schemas['MaterialRead']
 export type MaterialFields = Schemas['MaterialFields']
-export type Callout = Schemas['CalloutRead']
+export type Callout = Required<Schemas['CalloutRead']>
 export type CalloutFields = Schemas['CalloutFields']
 export type Target = Schemas['Target']
 export type Page = Schemas['PageWithViews']
 export type PageFields = Schemas['PageFields']
 export type PageKind = Schemas['PageKind']
 export type View = Schemas['View']
-export type Asset = Schemas['AssetRead']
+export type Asset = Required<Schemas['AssetRead']>
 export type Collection = Schemas['CollectionRead']
 export type Options = Schemas['Options']
 export type Knowledge = Schemas['KnowledgeRead']

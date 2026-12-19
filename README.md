@@ -1,6 +1,7 @@
 # Tech Pack Generator
 
-`api/` is the back end: it stores tech packs, images and construction knowledge.
+`api/` is the back end: it stores tech packs, images and construction knowledge, and fills flats with
+fabric. `web/` is the app you see in the browser.
 
 ## Run it
 
@@ -10,29 +11,34 @@ cd api
 uv run uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000/docs. Every request can be tried there with a button.
+Open http://localhost:8000 for the app, or http://localhost:8000/docs to try single requests.
 
-Load the Pack trench as an example, in a second terminal:
+Optional, in a second terminal:
 
 ```
 cd api
-uv run python scripts/load_trench.py "/path/to/Pack_Suede_Trench.pdf"
-```
-
-Import the descriptions extracted from saved tech packs. Running it again is safe: entries you
-reviewed are never changed.
-
-```
 uv run python scripts/import_knowledge.py
-```
-
-Remove everything that came only from one pack:
-
-```
+uv run python scripts/load_trench.py "/path/to/Pack_Suede_Trench.pdf"
 uv run python scripts/forget_pack.py "Pack"
 ```
 
-Run the tests with `uv run pytest`.
+The first imports descriptions from saved tech packs and never changes entries you reviewed. The
+second loads an example. The third removes everything that came only from one pack.
+
+## Change the app's screens
+
+This needs Node. `npm run dev` shows changes live at http://localhost:5173 while the back end runs.
+`npm run build` updates the copy that the back end serves.
+
+```
+cd web
+npm install
+npm run dev
+```
+
+After changing the back end's fields, `npm run types` updates `web/src/lib/schema.d.ts`.
+
+Tests: `uv run pytest` in `api`, `npm test` in `web`.
 
 ## What happens when the browser asks for something
 
@@ -47,6 +53,8 @@ Run the tests with `uv run pytest`.
 | `app/models.py` | What a tech pack is made of: the tables |
 | `app/schemas.py` | What the API sends back |
 | `app/domain/images.py` | Turns PNG, JPEG, PDF and SVG into one clean PNG |
+| `app/domain/fill.py` | Fills a flat with a colour or fabric photo |
+| `app/domain/figures.py` | Finds front and back in one image |
 | `app/domain/checks.py` | Decides which values need a human check |
 | `app/domain/knowledge.py` | Finds and ranks descriptions and BOM items |
 | `app/workspace.py` | Says who is asking. Login plugs in here |
@@ -59,9 +67,10 @@ which tech pack a row belongs to.
 
 | Table | One row is |
 |---|---|
+| `collection` | A group of tech packs |
 | `style` | One tech pack: the header fields |
 | `asset` | One uploaded image. The file is in `data/files`, the row holds its size and owner |
-| `figure` | Which image is the front, back, inner front or inner back, and its crop |
+| `figure` | Which image is the front, back, inner front or inner back, its crop and its contrast areas |
 | `page` | One page: its type, title and order |
 | `material` | One BOM line. The `main` line also fills the garment and the header's main fabric |
 | `callout` | One description and the points its arrows touch |
@@ -87,6 +96,7 @@ In place:
 - Uploads are judged by content, limited in size and pixels, and redrawn as a new PNG, which removes
   scripts and photo location data. Originals are kept but never served.
 - SVGs that link to other files are refused.
+- Requests sent by other websites are refused.
 - Every query is limited to the owner's workspace.
 - `data/` and `.env` are never committed.
 

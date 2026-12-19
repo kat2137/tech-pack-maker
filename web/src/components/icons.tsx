@@ -1,5 +1,3 @@
-import type { Source } from '../lib/types'
-
 export const Logo = ({ size = 28 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 64 64" aria-label="Tech Pack Generator">
     <rect x="1" y="1" width="62" height="62" rx="14" fill="#12284D" stroke="#25426F" />
@@ -15,9 +13,6 @@ export const Half = () => (
     <path d="M6 1 A5 5 0 0 0 6 11 Z" fill="currentColor" />
   </svg>
 )
-
-export const SourceMark = ({ s }: { s: Source }) =>
-  s === 'inferred' ? <span className="inf"><Half /></span> : <span className={s === 'observed' ? 'obs' : ''}>{s === 'observed' ? '●' : '○'}</span>
 
 export const Folder = () => (
   <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden>
@@ -38,3 +33,10 @@ export const UploadArrow = ({ size = 44 }: { size?: number }) => (
     <path d="M27 36 V18 M19 25 L27 17 L35 25" fill="none" stroke="#7DDCC4" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
+
+const RailIcon = ({ children }: { children: React.ReactNode }) => (
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children}</svg>
+)
+export const PointerIcon = () => <RailIcon><path d="M4 3 L14 9 L9.5 10.2 L7.5 14.5 Z" /></RailIcon>
+export const ArrowIcon = () => <RailIcon><path d="M3 15 L14 4 M8 4 H14 V10" /></RailIcon>
+export const FabricIcon = () => <RailIcon><path d="M3 3 H15 V15 H3 Z M3 9 L9 3 M3 15 L15 3 M9 15 L15 9" /></RailIcon>

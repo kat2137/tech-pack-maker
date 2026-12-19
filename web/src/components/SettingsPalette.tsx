@@ -17,18 +17,17 @@ function SampleArrow({ color, pt }: { color: string; pt: number }) {
   )
 }
 
-export function SettingsPalette({ s, set, onBom, collectionName, style }: {
-  s: CanvasSettings; set: (p: Partial<CanvasSettings>) => void; onBom: (f: File) => void; collectionName: string; style: React.CSSProperties
+export function SettingsPalette({ s, set, collectionName, style }: {
+  s: CanvasSettings; set: (p: Partial<CanvasSettings>) => void; collectionName: string; style: React.CSSProperties
 }) {
   const colorInput = useRef<HTMLInputElement>(null)
-  const bomInput = useRef<HTMLInputElement>(null)
-  const chk = (label: string, key: 'showFactory' | 'showColorways' | 'showSizeRange') => (
+  const chk = (label: string, key: 'showFactory' | 'showDesigner' | 'showSizeRange' | 'showDescription') => (
     <button className={`chk ${s[key] ? 'on' : ''}`} onClick={() => set({ [key]: !s[key] })}><span>{s[key] ? '✓' : ''}</span>{label}</button>
   )
   return (
-    <div className="palette" style={{ width: 800, ...style }} role="dialog" aria-label="Canvas settings">
+    <div className="palette" style={{ width: 640, ...style }} role="dialog" aria-label="Canvas settings">
       <div style={{ position: 'absolute', right: 11, top: -7, width: 12, height: 12, background: '#F3F5F6', borderLeft: '1px solid #16191B', borderTop: '1px solid #16191B', transform: 'rotate(45deg)' }} />
-      <div style={{ display: 'grid', gridTemplateColumns: '236px 200px 200px 1fr' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '236px 200px 1fr' }}>
         <section style={{ padding: '16px 18px', borderRight: '1px solid #D5D9DC' }}>
           <div className="ph">→ ARROW</div>
           <div style={{ display: 'flex', gap: 9, marginBottom: 14 }}>
@@ -57,21 +56,9 @@ export function SettingsPalette({ s, set, onBom, collectionName, style }: {
           </div>
           <div className="mono" style={{ fontSize: 10.5, color: '#8A9399', marginTop: 10 }}>{s.upper ? 'UPPERCASE' : 'Sentence case'}</div>
         </section>
-        <section style={{ padding: '16px 18px', borderRight: '1px solid #D5D9DC' }}>
-          <div className="ph">▭ HEADER</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <div style={{ flex: 1, height: 38, background: '#fff', border: '1px solid #C9CFD3', display: 'grid', placeItems: 'center', fontWeight: 700, letterSpacing: '.26em', fontSize: 12.5 }}>HALDEN</div>
-            <button style={{ width: 26, height: 38, border: '1px solid #C9CFD3' }} aria-label="Replace logo">↻</button>
-          </div>
-          {chk('Factory', 'showFactory')}{chk('Colorways', 'showColorways')}{chk('Size range', 'showSizeRange')}
-        </section>
         <section style={{ padding: '16px 18px' }}>
-          <div className="ph">↑ BOM</div>
-          <button onClick={() => bomInput.current?.click()} style={{ height: 122, width: '100%', border: '1.5px dashed #8A9399', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#fff' }}>
-            <svg width="22" height="24" aria-hidden><path d="M11 18 V4 M5 10 L11 4 L17 10" stroke="#16191B" strokeWidth="1.8" fill="none" /><line x1="3" y1="22" x2="19" y2="22" stroke="#16191B" strokeWidth="1.8" /></svg>
-            <span className="mono" style={{ fontSize: 11, color: '#5B646B' }}>xlsx · csv</span>
-          </button>
-          <input ref={bomInput} type="file" accept=".xlsx,.csv" hidden onChange={e => e.target.files?.[0] && onBom(e.target.files[0])} />
+          <div className="ph">▭ HEADER</div>
+          {chk('Factory', 'showFactory')}{chk('Size range', 'showSizeRange')}{chk('Technical designer', 'showDesigner')}{chk('Description', 'showDescription')}
         </section>
       </div>
       <div style={{ borderTop: '1px solid #D5D9DC', display: 'flex', alignItems: 'center', gap: 12, padding: '9px 18px', fontSize: 12.5 }}>

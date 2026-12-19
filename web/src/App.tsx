@@ -1,71 +1,46 @@
-import { useState } from 'react'
-import type { CanvasSettings, Collection, TechPack } from './lib/types'
-import { DEFAULT_SETTINGS } from './lib/types'
-import { COLLECTIONS, PACKS } from './data/mock'
-import { generateCallouts } from './lib/api'
+import { useCallback, useEffect, useState } from 'react'
+import { api } from './lib/api'
+import type { Collection, Options, StyleCard } from './lib/types'
+import { Canvas } from './screens/Canvas'
 import { Main } from './screens/Main'
 import { Upload } from './screens/Upload'
-import { Canvas } from './screens/Canvas'
 
-type Route = { name: 'main' } | { name: 'upload'; file?: File } | { name: 'canvas'; id: string }
+type Route = { name: 'main' } | { name: 'upload'; file?: File; collectionId?: string } | { name: 'canvas'; id: string }
+interface Library { styles: StyleCard[]; collections: Collection[]; options: Options }
 
 export default function App() {
   const [route, setRoute] = useState<Route>({ name: 'main' })
-  const [packs, setPacks] = useState<TechPack[]>(PACKS)
-  const [collections, setCollections] = useState<Collection[]>(COLLECTIONS)
-  // Canvas settings live per collection, with optional per-pack overrides ("Apply to").
-  const [collSettings, setCollSettings] = useState<Record<string, CanvasSettings>>({})
-  const [packSettings, setPackSettings] = useState<Record<string, CanvasSettings>>({})
+  const [library, setLibrary] = useState<Library | null>(null)
+  const [error, setError] = useState('')
 
-  const settingsFor = (p: TechPack) => packSettings[p.id] ?? collSettings[p.collectionId] ?? DEFAULT_SETTINGS
-  const setSettingsFor = (p: TechPack) => (patch: Partial<CanvasSettings>) => {
-    const next = { ...settingsFor(p), ...patch }
-    if (next.scope === 'pack') setPackSettings(s => ({ ...s, [p.id]: next }))
-    else {
-      setPackSettings(s => { const { [p.id]: _, ...rest } = s; return rest })
-      setCollSettings(s => ({ ...s, [p.collectionId]: next }))
-    }
+  const refresh = useCallback(async () => {
+    try {
+      const [styles, collections, options] = await Promise.all([api.styles(), api.collections(), api.options()])
+      setLibrary({ styles, collections, options })
+      setError('')
+    } catch (problem) { setError((problem as Error).message) }
+  }, [])
+  useEffect(() => { refresh() }, [refresh, route.name])
+
+  if (!library) {
+    return (
+      <div className="app" style={{ display: 'grid', placeItems: 'center' }}>
+        {error ? <div style={{ textAlign: 'center' }}><div style={{ marginBottom: 14 }}>{error}</div><button className="btn pri" onClick={refresh}>Try again</button></div> : <span className="muted">Loading…</span>}
+      </div>
+    )
   }
-
-  const newCollection = () => {
-    const n = collections.length + 1
-    setCollections(cs => [...cs, { id: 'c' + Date.now(), name: `New collection ${n}`, season: 'SS27' }])
-  }
-
+  const home = () => setRoute({ name: 'main' })
   if (route.name === 'upload') {
     return (
-      <Upload initialFile={route.file} collections={collections} onCancel={() => setRoute({ name: 'main' })}
-        onGenerate={async (d, det) => {
-          const callouts = await generateCallouts(det.garment, d.fabric)
-          const id = 'tp' + Date.now()
-          const pack: TechPack = {
-            id, styleNo: d.styleNo, styleName: d.styleName, season: collections.find(c => c.id === d.collectionId)?.season ?? 'SS27',
-            brand: 'Halden', factory: 'Fábrica Norte, PT', mainFabric: d.fabric.replace(' · ', ', '), colorway: '—',
-            sampleSize: d.sampleSize, sizeRange: 'XS–XL', colorways: [], garment: det.garment, collectionId: d.collectionId,
-            status: 'review', updated: 'just now', callouts,
-            pages: [{ id: 'p1', type: 'Technical specification', subtitle: 'front & back' }],
-          }
-          setPacks(ps => [pack, ...ps])
-          setRoute({ name: 'canvas', id })
-        }} />
+      <Upload initialFile={route.file} initialCollection={route.collectionId} collections={library.collections} options={library.options}
+        onCancel={home} onCreated={id => setRoute({ name: 'canvas', id })} />
     )
   }
   if (route.name === 'canvas') {
-    const pack = packs.find(p => p.id === route.id)!
-    return (
-      <Canvas pack={pack} packs={packs} collection={collections.find(c => c.id === pack.collectionId)!}
-        settings={settingsFor(pack)} setSettings={setSettingsFor(pack)}
-        update={fn => setPacks(ps => ps.map(p => {
-          if (p.id !== pack.id) return p
-          const next = fn(p)
-          const open = next.callouts.some(c => c.source === 'inferred')
-          return { ...next, status: open ? 'review' : next.status === 'review' ? 'ready' : next.status }
-        }))}
-        onHome={() => setRoute({ name: 'main' })} />
-    )
+    return <Canvas key={route.id} styleId={route.id} library={library} onHome={home} />
   }
   return (
-    <Main packs={packs} collections={collections} onOpen={id => setRoute({ name: 'canvas', id })}
-      onNew={file => setRoute({ name: 'upload', file })} onNewCollection={newCollection} />
+    <Main styles={library.styles} collections={library.collections} error={error} refresh={refresh}
+      onOpen={id => setRoute({ name: 'canvas', id })} onNew={(file, collectionId) => setRoute({ name: 'upload', file, collectionId })} />
   )
 }

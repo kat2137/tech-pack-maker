@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { Logo } from './icons'
 
-export function TopBar({ crumbs }: { crumbs: { label: string; onClick?: () => void }[] }) {
+export function TopBar({ crumbs, children }: { crumbs: { label: string; onClick?: () => void }[]; children?: ReactNode }) {
   return (
     <header className="top">
       <button className="brand" onClick={crumbs[0]?.onClick}><Logo />Tech Pack Generator</button>
@@ -14,8 +15,7 @@ export function TopBar({ crumbs }: { crumbs: { label: string; onClick?: () => vo
         ))}
       </nav>
       <div style={{ flex: 1 }} />
-      <label className="search">⌕<input placeholder="Search styles, finishes, codes" /><span className="kbd">⌘K</span></label>
-      <div className="avatar">TV</div>
+      {children}
     </header>
   )
 }

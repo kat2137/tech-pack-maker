@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import trench from '../../../api/scripts/trench.json'
-import { arrowsCross, fitPair, placeCallouts, wrap, type LabelInput, type Rect } from './layout'
+import { arrowGeometry, arrowsCross, fitPair, placeCallouts, wrap, type LabelInput, type Rect } from './layout'
 import type { View } from './types'
 
 const AREA: Rect = { x: 24, y: 140, w: 992, h: 560 }
@@ -71,4 +71,10 @@ test('a description whose view has no image waits without an arrow', () => {
   const only = fitPair(AREA, 260, { front: 0.6 }, ['front', 'back'])
   const [placed] = placeCallouts([{ id: 'a', text: 'Back slit', targets: [{ view: 'back', x: 0.5, y: 0.5 }] }], only, AREA, STYLE)
   expect(placed.arrows).toEqual([])
+})
+
+test('a very short arrow keeps its head inside its own length', () => {
+  const { shaftEnd, head } = arrowGeometry([100, 0], [92, 0], 1.2)
+  const xs = [...head.matchAll(/[ML](-?[\d.]+)/g)].map(m => Number(m[1]))
+  expect(Math.max(shaftEnd[0], ...xs)).toBeLessThanOrEqual(100)
 })

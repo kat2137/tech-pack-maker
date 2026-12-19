@@ -5,8 +5,10 @@ from app.domain.fill import decode
 
 SEARCH_SIZE = 600
 INK_DARKNESS = 235
-JOIN_SHARE = 0.012
+JOIN_SHARE = 0.006
 MIN_HEIGHT_SHARE = 0.4
+MIN_WIDTH_TO_HEIGHT = 0.12
+MIN_AREA_SHARE = 0.15
 MOST_FIGURES = 4
 MARGIN = 0.01
 
@@ -21,10 +23,40 @@ def suggested_figures(png: bytes) -> list[dict[str, float]]:
     stats = cv2.connectedComponentsWithStats(joined)[2][1:]
     if not len(stats):
         return []
-    tallest = stats[:, cv2.CC_STAT_HEIGHT].max()
-    figures = [row for row in stats if row[cv2.CC_STAT_HEIGHT] >= MIN_HEIGHT_SHARE * tallest]
-    largest = sorted(figures, key=lambda row: row[cv2.CC_STAT_AREA], reverse=True)[:MOST_FIGURES]
+    garments = [row for row in stats if not _is_line(row) and not _frames_others(row, stats)]
+    if not garments:
+        return []
+    tallest = max(row[cv2.CC_STAT_HEIGHT] for row in garments)
+    roomiest = max(_box_area(row) for row in garments)
+    figures = [
+        row
+        for row in garments
+        if row[cv2.CC_STAT_HEIGHT] >= MIN_HEIGHT_SHARE * tallest
+        and _box_area(row) >= MIN_AREA_SHARE * roomiest
+    ]
+    largest = sorted(figures, key=_box_area, reverse=True)[:MOST_FIGURES]
     return [_fractions(row, small.shape) for row in sorted(largest, key=lambda row: row[0])]
+
+
+def _box_area(row: np.ndarray) -> int:
+    return int(row[cv2.CC_STAT_WIDTH]) * int(row[cv2.CC_STAT_HEIGHT])
+
+
+def _is_line(row: np.ndarray) -> bool:
+    return row[cv2.CC_STAT_WIDTH] < MIN_WIDTH_TO_HEIGHT * row[cv2.CC_STAT_HEIGHT]
+
+
+def _frames_others(row: np.ndarray, stats: np.ndarray) -> bool:
+    left, top, width, height = row[:4]
+    inside = [
+        other
+        for other in stats
+        if other[0] > left
+        and other[1] > top
+        and other[0] + other[2] < left + width
+        and other[1] + other[3] < top + height
+    ]
+    return any(_box_area(other) > MIN_AREA_SHARE * _box_area(row) for other in inside)
 
 
 def _fractions(row: np.ndarray, shape: tuple[int, int]) -> dict[str, float]:
