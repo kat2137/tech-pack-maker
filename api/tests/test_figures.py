@@ -135,3 +135,24 @@ def test_a_figure_can_be_removed(client, style, place, pack):
     place()
     assert client.delete(f"/styles/{style['id']}/figures/front").status_code == 204
     assert pack()["figures"] == []
+
+
+def two_tone():
+    swatch = np.zeros((100, 100, 3), np.uint8)
+    swatch[:50] = RED_BGR
+    swatch[50:] = NAVY_BGR
+    return cv2.imencode(".png", swatch)[1].tobytes()
+
+
+def test_a_swatch_covers_the_garment_once_and_repeats_when_scaled_down(
+    add, client, style, upload, place, picture
+):
+    swatch = upload(two_tone()).json()
+    fabric = add("materials", role="main", name="Print", swatch_asset_id=swatch["id"])
+    place()
+    heights = (0.2, 0.4, 0.6, 0.8)
+    assert [at(picture(), 0.5, y) for y in heights] == [RED_BGR, RED_BGR, NAVY_BGR, NAVY_BGR]
+    url = f"/styles/{style['id']}/materials/{fabric['id']}"
+    client.put(url, json={**fabric, "swatch_scale": 0.25})
+    repeated = [at(picture(), 0.5, y) for y in (0.2, 0.3, 0.45, 0.55, 0.7)]
+    assert repeated == [NAVY_BGR, NAVY_BGR, RED_BGR, RED_BGR, NAVY_BGR]
