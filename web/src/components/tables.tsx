@@ -5,7 +5,9 @@ import type { Material, Measurement, TechPack } from '../lib/types'
 import { Editable } from './Editable'
 
 const HEAD = 30
+const TOOLS = 34
 const ROW = { least: 34, most: 96 }
+const TALLEST_MEASUREMENT = 30
 export const needsCheck = (row: { source: string; confirmed: boolean }) => row.source === 'inferred' && !row.confirmed
 
 export interface TableActions {
@@ -33,7 +35,7 @@ function ImageCell({ material, height, onFile }: { material: Material; height: n
 const Remove = ({ label, onClick }: { label: string; onClick: () => void }) => <button className="rowremove noprint" onClick={onClick} aria-label={`Remove ${label}`} title="Remove">✕</button>
 
 export function BomTable({ pack, height, actions }: { pack: TechPack; height: number; actions: TableActions }) {
-  const rowHeight = Math.max(ROW.least, Math.min(ROW.most, (height - HEAD - 34) / Math.max(1, pack.materials.length)))
+  const rowHeight = Math.max(ROW.least, Math.min(ROW.most, (height - HEAD - TOOLS) / Math.max(1, pack.materials.length)))
   return (
     <>
       <table className="sheettable bom">
@@ -54,14 +56,15 @@ export function BomTable({ pack, height, actions }: { pack: TechPack; height: nu
   )
 }
 
-export function MeasurementsTable({ pack, actions }: { pack: TechPack; actions: TableActions }) {
+export function MeasurementsTable({ pack, height, actions }: { pack: TechPack; height: number; actions: TableActions }) {
+  const rowHeight = Math.min(TALLEST_MEASUREMENT, (height - HEAD - TOOLS) / Math.max(1, pack.measurements.length))
   const missing = pack.measurements.some(m => m.value_cm == null && m.lines.length)
   return (
     <>
-      <table className="sheettable">
+      <table className="sheettable measures">
         <thead><tr><th>No.</th><th>Dimension</th><th>cm</th><th>Allowance</th></tr></thead>
         <tbody>{pack.measurements.map(m => (
-          <tr key={m.id} className={needsCheck(m) ? 'assumed' : ''}>
+          <tr key={m.id} className={needsCheck(m) ? 'assumed' : ''} style={{ height: rowHeight }}>
             <td>{m.number}</td>
             <td><Editable value={m.name} label="Dimension" className="plain" onSave={name => name.trim() && actions.onMeasurement({ ...m, name })} /></td>
             <td className="cm"><Editable value={m.value_cm == null ? '' : String(m.value_cm)} label="cm" className="plain strong" placeholder="cm" onSave={text => actions.onMeasurement({ ...m, value_cm: parseCm(text) })} /></td>

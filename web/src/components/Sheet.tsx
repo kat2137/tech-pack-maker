@@ -47,7 +47,7 @@ export function planPage(page: Page, pack: TechPack): Plan {
     }
     case 'details': return { ...base, arrows: true, views: [], details: pack.details, perRow: pack.details.length === 1 ? 1 : 2 }
     case 'measurements': return { ...base, width: 270, table: 'measurements', tableWidth: 360 }
-    case 'labels': return { ...base, arrows: true, width: 190, table: 'labels', tableWidth: 330, views: inside.length === 2 ? INSIDE : page.views }
+    case 'labels': return { ...base, arrows: true, width: 165, table: 'labels', tableWidth: 330, views: inside.length === 2 ? INSIDE : page.views }
     default: return { ...base, views: [] }
   }
 }
@@ -302,7 +302,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
       ))}
       {plan.table && (
         <div style={{ position: 'absolute', right: 24, top, width: plan.tableWidth }}>
-          {plan.table === 'bom' ? <BomTable pack={pack} height={SHEET_H - top - 24} actions={actions} /> : plan.table === 'labels' ? <LabelCards pack={pack} actions={actions} /> : <MeasurementsTable pack={pack} actions={actions} />}
+          {plan.table === 'bom' ? <BomTable pack={pack} height={SHEET_H - top - 24} actions={actions} /> : plan.table === 'labels' ? <LabelCards pack={pack} actions={actions} /> : <MeasurementsTable pack={pack} height={SHEET_H - top - 24} actions={actions} />}
         </div>
       )}
       {page.kind === 'details' && !pack.details.length && <div className="emptypage noprint" style={{ top }}>Choose the magnifier, then drag a circle over a detail on page 2</div>}
