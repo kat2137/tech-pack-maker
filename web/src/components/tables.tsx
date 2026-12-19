@@ -31,7 +31,7 @@ function ImageCell({ material, height, onFile }: { material: Material; height: n
   )
 }
 
-const Remove = ({ label, onClick }: { label: string; onClick: () => void }) => <button className="rowremove noprint" onClick={onClick} aria-label={`Remove ${label}`} title="Remove">✕</button>
+export const Remove = ({ label, onClick }: { label: string; onClick: () => void }) => <button className="rowremove noprint" onClick={onClick} aria-label={`Remove ${label}`} title="Remove">✕</button>
 
 export function BomTable({ pack, height, actions }: { pack: TechPack; height: number; actions: TableActions }) {
   const rowHeight = Math.max(ROW.least, Math.min(ROW.most, (height - HEAD - TOOLS) / Math.max(1, pack.materials.length)))
@@ -74,28 +74,3 @@ export function MeasurementsTable({ pack, height, actions }: { pack: TechPack; h
     </>
   )
 }
-
-export function LabelCards({ pack, actions }: { pack: TechPack; actions: TableActions }) {
-  const labels = pack.materials.filter(m => m.role === 'label')
-  const composition = pack.materials.filter(m => m.composition).map(m => `${m.role === 'main' ? 'Shell' : m.name}: ${m.composition}`).join('. ')
-  return (
-    <div className="labelcards">
-      {labels.map(m => (
-        <div key={m.id} className={`labelcard ${needsCheck(m) ? 'assumedcard' : ''}`}>
-          <ImageCell material={m} height={92} onFile={file => actions.onMaterialImage(m, file)} />
-          <div className="labelfacts">
-            <Editable value={m.name} label="Label" className="plain strong" onSave={name => name.trim() && actions.onMaterial({ ...m, name })} />
-            <Fact name="Size"><Editable value={m.size} label="Size" className="plain" placeholder="e.g. 4 x 1.5 cm" onSave={size => actions.onMaterial({ ...m, size })} /></Fact>
-            <Fact name="Position"><Editable value={m.placement} label="Position" className="plain" placeholder="where it is sewn" onSave={placement => actions.onMaterial({ ...m, placement })} /></Fact>
-            <Fact name="Notes"><Editable value={m.notes} label="Notes" rows={3} className="plain" placeholder={/care|composition/i.test(m.name) && composition ? composition : 'text, attachment'} onSave={notes => actions.onMaterial({ ...m, notes })} /></Fact>
-          </div>
-          <Remove label={m.name} onClick={() => actions.onDeleteRow('materials', m.id)} />
-        </div>
-      ))}
-      {!labels.length && <div className="noprint hintbox">No labels yet. Add the usual ones, then use the arrow tool to show where each is sewn.</div>}
-      <div className="tabletools noprint"><button onClick={() => actions.onAddMaterial('label')}>+ Add label</button><button onClick={() => actions.onAssume('label')}>Add usual labels</button></div>
-    </div>
-  )
-}
-
-const Fact = ({ name, children }: { name: string; children: React.ReactNode }) => <div className="fact"><span>{name}</span>{children}</div>

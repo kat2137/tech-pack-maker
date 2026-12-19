@@ -56,6 +56,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assets/{asset_id}/crop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crop */
+        post: operations["crop_api_assets__asset_id__crop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/assets/{asset_id}/image": {
         parameters: {
             query?: never;
@@ -242,6 +259,23 @@ export interface paths {
         put?: never;
         /** Save Detail */
         post: operations["save_detail_api_styles__style_id__details__detail_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/labels/{material_id}/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Place Label */
+        post: operations["place_label_api_styles__style_id__labels__material_id__place_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -551,6 +585,11 @@ export interface components {
              * @default 1
              */
             page_count: number;
+            /**
+             * Sizes Cm
+             * @default []
+             */
+            sizes_cm: components["schemas"]["SizeCm"][];
         };
         /** Body_upload_api_assets_post */
         Body_upload_api_assets_post: {
@@ -1034,6 +1073,18 @@ export interface components {
             /** Id */
             id: string;
         };
+        /** LabelFocus */
+        LabelFocus: {
+            /** @default front */
+            view: components["schemas"]["View"];
+            /** Detail Id */
+            detail_id?: string | null;
+            /**
+             * Inside
+             * @default false
+             */
+            inside: boolean;
+        };
         /** MaterialFields */
         MaterialFields: {
             /** @default manual */
@@ -1087,6 +1138,25 @@ export interface components {
              * @default
              */
             notes: string;
+            /** Width Cm */
+            width_cm?: number | null;
+            /** Height Cm */
+            height_cm?: number | null;
+            /**
+             * Attachment
+             * @default
+             */
+            attachment: string;
+            /**
+             * Marker Width
+             * @default 0.14
+             */
+            marker_width: number;
+            /**
+             * Marker Angle
+             * @default 0
+             */
+            marker_angle: number;
             /**
              * Position
              * @default 0
@@ -1146,6 +1216,25 @@ export interface components {
              * @default
              */
             notes: string;
+            /** Width Cm */
+            width_cm?: number | null;
+            /** Height Cm */
+            height_cm?: number | null;
+            /**
+             * Attachment
+             * @default
+             */
+            attachment: string;
+            /**
+             * Marker Width
+             * @default 0.14
+             */
+            marker_width: number;
+            /**
+             * Marker Angle
+             * @default 0
+             */
+            marker_angle: number;
             /**
              * Position
              * @default 0
@@ -1257,6 +1346,11 @@ export interface components {
              */
             title: string;
             /**
+             * Focus
+             * @default
+             */
+            focus: string;
+            /**
              * Position
              * @default 0
              */
@@ -1276,6 +1370,11 @@ export interface components {
              */
             title: string;
             /**
+             * Focus
+             * @default
+             */
+            focus: string;
+            /**
              * Position
              * @default 0
              */
@@ -1291,6 +1390,11 @@ export interface components {
              * @default
              */
             title: string;
+            /**
+             * Focus
+             * @default
+             */
+            focus: string;
             /**
              * Position
              * @default 0
@@ -1338,6 +1442,13 @@ export interface components {
          * @enum {string}
          */
         Shows: "closeup" | "opened" | "inside" | "element" | "hidden";
+        /** SizeCm */
+        SizeCm: {
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+        };
         /**
          * Source
          * @enum {string}
@@ -1723,6 +1834,41 @@ export interface operations {
             };
         };
     };
+    crop_api_assets__asset_id__crop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Crop"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     image_api_assets__asset_id__image_get: {
         parameters: {
             query?: never;
@@ -1970,6 +2116,7 @@ export interface operations {
         parameters: {
             query?: {
                 filled?: boolean;
+                outline?: boolean;
             };
             header?: never;
             path: {
@@ -2202,6 +2349,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DrawingRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    place_label_api_styles__style_id__labels__material_id__place_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabelFocus"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalloutRead"];
                 };
             };
             /** @description Validation Error */

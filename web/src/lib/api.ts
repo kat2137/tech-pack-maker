@@ -1,6 +1,7 @@
 import type {
-  Asset, CalloutFields, Collection, Figure, DetailFields, Drawing, DrawingInput, DrawingName, FigureFields, Knowledge, MaterialFields, Material, MeasurementFields, Options, PageFields, StyleCard, StyleFields, TechPack, View,
+  Asset, CalloutFields, Collection, Crop, Figure, DetailFields, Drawing, DrawingInput, DrawingName, FigureFields, Knowledge, MaterialFields, Material, MeasurementFields, Options, PageFields, StyleCard, StyleFields, TechPack, View,
 } from './types'
+import type { Focus } from './labels'
 
 const OFFLINE = 'The server is not answering. Check that it is still running in the terminal.'
 
@@ -46,6 +47,8 @@ export const api = {
   drawings: (id: string) => call<Drawing[]>('GET', `/styles/${id}/drawings`),
   addDrawing: (fields: DrawingInput) => call<Drawing>('POST', '/drawings', fields),
   deleteDrawing: (drawingId: string) => call<void>('DELETE', `/drawings/${drawingId}`),
+  cropAsset: (assetId: string, crop: Crop) => call<Asset>('POST', `/assets/${assetId}/crop`, crop),
+  placeLabel: (id: string, labelId: string, focus: Focus) => call<unknown>('POST', `/styles/${id}/labels/${labelId}/place`, { view: focus.view, detail_id: focus.detail, inside: focus.inside }),
   useDrawing: (id: string, drawingId: string, place: { view?: View; x?: number; y?: number; size?: number; mirrored?: boolean } = {}) => call<{ detail_id: string | null }>('POST', `/styles/${id}/drawings/${drawingId}/use`, place),
   saveDetail: (id: string, detailId: string, name: DrawingName) => call<Drawing>('POST', `/styles/${id}/details/${detailId}/save`, name),
   suggestions: (id: string, element: string) => call<Knowledge[]>('GET', `/styles/${id}/suggestions?kind=callout&element=${encodeURIComponent(element)}`),
@@ -53,5 +56,5 @@ export const api = {
 
 export const assetUrl = (assetId: string) => `/api/assets/${assetId}/image`
 export const detailUrl = (styleId: string, detail: { id: string; image_key: string }) => `/api/styles/${styleId}/details/${detail.id}/image?key=${detail.image_key}`
-export const figureUrl = (styleId: string, figure: Pick<Figure, 'view' | 'image_key'>, filled: boolean) =>
-  `/api/styles/${styleId}/figures/${figure.view}/image?filled=${filled}&key=${figure.image_key}`
+export const figureUrl = (styleId: string, figure: Pick<Figure, 'view' | 'image_key'>, filled: boolean, outline = false) =>
+  `/api/styles/${styleId}/figures/${figure.view}/image?filled=${filled}&outline=${outline}&key=${figure.image_key}`

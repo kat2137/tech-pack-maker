@@ -41,11 +41,13 @@ def place_label(
     if any(_shown(target, focus) for target in callout.targets):
         return callout
     picture = _picture(session, style_id, focus, files)
+    side_seam = belongs_in_side_seam(label.name, label.placement)
     left_is_right = _wearers_left_is_on_the_right(focus)
     x, y = label_spot(
         picture,
-        side_seam=belongs_in_side_seam(label.name, label.placement),
+        side_seam=side_seam,
         on_the_right=left_is_right != ("right" in label.placement.casefold()),
+        taken=_neighbours(session, label, focus, side_seam),
     )
     target = Target(view=focus.view, detail_id=focus.detail_id, x=x, y=y)
     callout.targets = [*callout.targets, target.model_dump(mode="json")]
@@ -53,6 +55,19 @@ def place_label(
     session.add(callout)
     session.commit()
     return callout
+
+
+def _neighbours(session: DbSession, label: Material, focus: LabelFocus, side_seam: bool) -> int:
+    others = session.exec(
+        select(Material, Callout)
+        .join(Callout, Callout.material_id == Material.id)
+        .where(Material.style_id == label.style_id, Material.id != label.id)
+    )
+    return sum(
+        belongs_in_side_seam(other.name, other.placement) == side_seam
+        and any(_shown(target, focus) for target in callout.targets)
+        for other, callout in others
+    )
 
 
 def _shown(target: dict, focus: LabelFocus) -> bool:

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { fittingSize, labelFocus, labelNote } from './labels'
+import { fittingSize, labelFocus, labelNote, relativeSize } from './labels'
 
 const pack = (figures: string[], details: { id: string; title: string; asset_id: string | null }[] = []) => ({ figures: figures.map(view => ({ view })), details }) as never
 
@@ -24,4 +24,15 @@ test('the printed size that matches the picture is chosen', () => {
   expect(fittingSize(sizes, 0.4)).toEqual(sizes[1])
   expect(fittingSize(sizes, 2.4)).toEqual(sizes[0])
   expect(fittingSize([], 1)).toBeNull()
+})
+
+describe('relativeSize', () => {
+  const label = (width_cm: number | null, height_cm: number | null) => ({ width_cm, height_cm })
+  test('the longest label is drawn full size and the others in proportion', () => {
+    const labels = [label(5, 2), label(3, 6)]
+    expect(relativeSize(labels[1], labels)).toBe(1)
+    expect(relativeSize(labels[0], labels)).toBeCloseTo(5 / 6)
+  })
+  test('a tiny label stays visible', () => expect(relativeSize(label(0.5, 0.5), [label(0.5, 0.5), label(10, 5)])).toBe(0.3))
+  test('a label without a size is drawn full size', () => expect(relativeSize(label(null, null), [label(5, 2)])).toBe(1))
 })

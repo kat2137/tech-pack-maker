@@ -1,23 +1,27 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { detailUrl, figureUrl } from '../lib/api'
-import { arrowGeometry, detailGrid, fitPair, placeCallouts, SHEET_H, SHEET_W, type Figures, type Placed, type Point, type Rect } from '../lib/layout'
+import { arrowGeometry, arrowToBox, detailGrid, fitPair, placeCallouts, SHEET_H, SHEET_W, type Figures, type Placed, type Point, type Rect } from '../lib/layout'
+import { focusKey, focusOptions, focusValue, labelFocus, labelNote, labelShape, relativeSize } from '../lib/labels'
 import { pageLabel, VIEW_LABELS } from '../lib/pages'
 import { midpoint, pathOf, reshaped, simplified } from '../lib/shapes'
-import type { CanvasSettings, Detail, Measurement, Page, Stroke, StrokeKind, StyleFields, Target, TechPack, View } from '../lib/types'
+import type { CanvasSettings, Detail, Material, Measurement, Page, Stroke, StrokeKind, StyleFields, Target, TechPack, View } from '../lib/types'
 import { Editable } from './Editable'
 import { Header, headerHeight } from './Header'
-import { BomTable, LabelCards, MeasurementsTable, needsCheck, type TableActions } from './tables'
+import { LabelCards, type LabelActions } from './Labels'
+import { BomTable, MeasurementsTable, needsCheck } from './tables'
 
 const INK = '#16191B', RULE = '#D5D9DC', LABEL = '#8A9399', TEAL = '#129C8C', HIDDEN = '#C22A2A'
 const WIDE = { aspect: 0.8, stretch: 1.18 }
 const DETAILS_BESIDE_BOM = 2
+const LABEL_VIEW = 280
 const DEFAULT_RADIUS = 0.12, SMALLEST_RADIUS = 0.02, LARGEST_RADIUS = 0.6
 const INSIDE: View[] = ['inner_front', 'inner_back']
 
 export type Tool = 'select' | 'arrow' | 'library' | 'draw' | 'closeup' | 'measure' | 'fabric'
 export interface Pen { kind: StrokeKind; curved: boolean }
 export interface LabelHit { id: string; box: Rect }
-export interface SheetActions extends TableActions {
+export interface SheetActions extends LabelActions {
+  onFocus: (page: Page, focus: string) => void
   onPick: (hit: LabelHit) => void
   onPoint: (target: Target, at: Point) => void
   onMoveTip: (calloutId: string, index: number, target: Target) => void
@@ -52,7 +56,10 @@ export function planPage(page: Page, pack: TechPack): Plan {
     }
     case 'details': return { ...base, arrows: true, views: [], details: others, perRow: others.length === 1 ? 1 : 2 }
     case 'measurements': return { ...base, width: 270, table: 'measurements', tableWidth: 360 }
-    case 'labels': return { ...base, arrows: true, width: 165, table: 'labels', tableWidth: 330, views: inside.length === 2 ? INSIDE : page.views }
+    case 'labels': {
+      const focus = labelFocus(page.focus, pack)
+      return { ...base, arrows: true, width: LABEL_VIEW, table: 'labels', tableWidth: 395, views: focus && !focus.detail ? [focus.view] : [] }
+    }
     default: return { ...base, views: [] }
   }
 }
@@ -107,11 +114,27 @@ function Handles({ stroke, box, onGrab }: { stroke: Pick<Stroke, 'curved' | 'poi
   )
 }
 
+function LabelMarker({ label, place, color, onGrab, onOpen }: { label: Material; place: Rect; color: string; onGrab: () => void; onOpen: () => void }) {
+  return (
+    <g transform={`rotate(${label.marker_angle} ${place.x + place.w / 2} ${place.y + place.h / 2})`} className="labelmarker" onPointerDown={e => { e.stopPropagation(); onGrab() }} onDoubleClick={e => { e.stopPropagation(); onOpen() }}>
+      <rect x={place.x} y={place.y} width={place.w} height={place.h} fill="#fff" /><rect x={place.x} y={place.y} width={place.w} height={place.h} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={1.5}><title>Drag to move. Double-click for size and angle</title></rect>
+    </g>
+  )
+}
+
+function markerBox(label: Material, labels: Material[], at: { x: number; y: number }, box: Rect): Rect {
+  const shape = labelShape(label), longest = label.marker_width * box.w * relativeSize(label, labels)
+  const w = longest * Math.min(1, shape), h = longest * Math.min(1, 1 / shape)
+  const [x, y] = within(box)(at)
+  return { x: x - w / 2, y: y - h / 2, w, h }
+}
+
 interface Bend { key: string; index: number; point: number | null; from: Point; points: { x: number; y: number }[] }
 interface Drag { id: string; index: number; target: Target; key: string }
 
-function Callouts({ placed, pack, settings, selected, drag, figures, onPick, onGrab }: {
+function Callouts({ placed, pack, settings, selected, drag, figures, ends, onPick, onGrab }: {
   placed: Placed[]; pack: TechPack; settings: CanvasSettings; selected?: string; drag: Drag | null; figures: Figures
+  ends?: (id: string, start: Point, at: { x: number; y: number }, box: Rect) => Point
   onPick: (hit: LabelHit) => void; onGrab: (id: string, index: number) => void
 }) {
   const lineHeight = settings.textSize * 1.43
@@ -133,7 +156,9 @@ function Callouts({ placed, pack, settings, selected, drag, figures, onPick, onG
         <rect className="editonly" {...frame} fill="transparent" style={{ cursor: 'pointer' }} onDoubleClick={e => { e.stopPropagation(); onPick({ id: p.id, box: p.box }) }}><title>Double-click to change</title></rect>
         {p.arrows.map(arrow => {
           const moving = drag?.id === p.id && drag.index === arrow.target && figures[drag.key]
-          const tip: Point = moving ? within(moving)(drag.target) : arrow.tip
+          const target = callout.targets[arrow.target]
+          const box = figures[moving ? drag.key : target.detail_id ?? target.view]
+          const tip: Point = ends && box ? ends(p.id, arrow.start, moving ? drag.target : target, box) : moving ? within(moving)(drag.target) : arrow.tip
           const shape = arrowGeometry(arrow.start, tip, stroke)
           return (
             <g key={arrow.target}>
@@ -173,13 +198,19 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
   const area: Rect = { x: 24, y: top, w: SHEET_W - 48 - (plan.table ? plan.tableWidth + 16 : 0), h: SHEET_H - top - 36 }
   const drawing = { ...area, h: area.h - 16 }
   const known = Object.fromEntries(plan.views.map(v => [v, aspects.of(v)]))
-  const wide = Object.values(known).some(aspect => aspect && aspect > WIDE.aspect)
+  const wide = page.kind !== 'labels' && Object.values(known).some(aspect => aspect && aspect > WIDE.aspect)
   const views = fitPair(drawing, plan.width * (wide ? WIDE.stretch : 1), known, plan.views)
   const slots = fitPair(drawing, plan.width, Object.fromEntries(plan.views.map(v => [v, 0.61])), plan.views)
   const missing = plan.views.filter(v => !pack.figures.some(f => f.view === v))
   const rows = plan.details.length ? detailGrid(area, plan.details.length, plan.perRow) : []
   const circles = Object.fromEntries(rows.flatMap(row => row.circles).map((circle, i) => [plan.details[i].id, circle]))
-  const boxes: Figures = { ...views, ...circles }
+  const focus = page.kind === 'labels' ? labelFocus(page.focus, pack) : null
+  const shownDetail = focus?.detail ? pack.details.find(d => d.id === focus.detail) : undefined
+  const square = Math.min(LABEL_VIEW + 20, drawing.h)
+  const inset: Rect | undefined = shownDetail && { x: drawing.x + (drawing.w - square) / 2, y: drawing.y + (drawing.h - square) / 2, w: square, h: square }
+  const boxes: Figures = { ...views, ...circles, ...(inset && { [shownDetail!.id]: inset }) }
+  const labels = pack.materials.filter(m => m.role === 'label')
+  const labelOf = (id: string) => pack.materials.find(m => m.id === pack.callouts.find(c => c.id === id)?.material_id)
   const viewKeys = Object.keys(views) as View[]
   const font = settings.font.includes(' ') ? `'${settings.font}'` : settings.font
   const textStyle = { charWidth: settings.textSize * (settings.font.includes('Mono') ? 0.6 : settings.upper ? 0.64 : 0.52), lineHeight: settings.textSize * 1.43 }
@@ -187,11 +218,11 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
   const keyOf = (target: Target) => target.detail_id ?? target.view
   const textOf = (c: TechPack['callouts'][number]) => {
     const label = c.material_id && pack.materials.find(m => m.id === c.material_id)
-    const text = label ? [label.name, label.placement].filter(Boolean).join(': ') : c.text
+    const text = label ? labelNote(label) : c.text
     return settings.upper ? text.toUpperCase() : text
   }
   const belongs = (c: TechPack['callouts'][number]) => {
-    if (page.kind === 'labels') return !!c.material_id
+    if (page.kind === 'labels') return !!c.material_id && !!focus && c.targets.some(t => keyOf(t) === focusKey(focus))
     if (c.material_id) return false
     const inDetail = c.targets.some(t => t.detail_id)
     if (inDetail) return c.targets.some(t => t.detail_id && circles[t.detail_id])
@@ -204,7 +235,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
       const keys = plan.details.slice(r * plan.perRow, r * plan.perRow + row.circles.length).map(d => d.id)
       return placeCallouts(inputs.filter(i => i.targets.some(t => keys.includes(t.view))), Object.fromEntries(keys.map(key => [key, circles[key]])), row.area, textStyle)
     })
-    : placeCallouts(inputs, views, area, textStyle)
+    : placeCallouts(inputs, inset ? { [shownDetail!.id]: inset } : views, area, textStyle)
 
   const pointAt = (e: React.PointerEvent | React.MouseEvent): Point => {
     const r = svg.current!.getBoundingClientRect()
@@ -213,7 +244,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
   const boxAt = ([x, y]: Point) => Object.entries(boxes).find(([, b]) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) as [string, Rect] | undefined
   const fraction = (box: Rect, [x, y]: Point) => ({ x: Math.min(1, Math.max(0, (x - box.x) / box.w)), y: Math.min(1, Math.max(0, (y - box.y) / box.h)) })
   const targetIn = (key: string, at: Point): Target => {
-    const detail = plan.details.find(d => d.id === key)
+    const detail = pack.details.find(d => d.id === key)
     return { ...fraction(boxes[key]!, at), view: detail ? detail.view : key as View, detail_id: detail?.id ?? null }
   }
   const pathing = (tool === 'draw' && plan.arrows && page.kind !== 'labels') || (tool === 'measure' && page.kind === 'measurements')
@@ -300,13 +331,20 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
           const f = views[view]!, figure = pack.figures.find(item => item.view === view)!
           return (
             <g key={view}>
-              <image href={figureUrl(pack.id, figure, plan.filled)} x={f.x} y={f.y} width={f.w} height={f.h} preserveAspectRatio="none" />
+              <image href={figureUrl(pack.id, figure, plan.filled, focus?.inside)} x={f.x} y={f.y} width={f.w} height={f.h} preserveAspectRatio="none" />
               {showStrokes(view) && drawStrokes(view, figure.strokes, f)}
-              <text x={f.x + f.w / 2} y={Math.min(f.y + f.h + 16, SHEET_H - 20)} textAnchor="middle" fontSize={10} fill={LABEL} letterSpacing=".14em">{VIEW_LABELS[view].toUpperCase()}</text>
+              <text x={f.x + f.w / 2} y={Math.min(f.y + f.h + 16, SHEET_H - 20)} textAnchor="middle" fontSize={10} fill={LABEL} letterSpacing=".14em">{(focus?.inside ? `Inside ${view}` : VIEW_LABELS[view]).toUpperCase()}</text>
               {tool === 'closeup' && pack.details.filter(d => d.view === view && !d.asset_id).map(d => <circle key={d.id} className="editonly" cx={f.x + d.x * f.w} cy={f.y + d.y * f.h} r={d.radius * f.w} fill="none" stroke={TEAL} strokeDasharray="4 3" />)}
             </g>
           )
         })}
+        {inset && shownDetail && <><image href={detailUrl(pack.id, shownDetail)} x={inset.x} y={inset.y} width={inset.w} height={inset.h} /><text x={inset.x + inset.w / 2} y={inset.y + inset.h + 16} textAnchor="middle" fontSize={10} fill={LABEL} letterSpacing=".14em">{shownDetail.title.toUpperCase()}</text></>}
+        {page.kind === 'labels' && inputs.flatMap(({ id }) => pack.callouts.find(c => c.id === id)!.targets.map((target, index) => {
+          const moving = drag?.id === id && drag.index === index
+          const box = boxes[moving ? drag.key : keyOf(target)]
+          const open = placed.find(p => p.id === id)
+          return box && <LabelMarker key={id + index} label={labelOf(id)!} place={markerBox(labelOf(id)!, labels, moving ? drag.target : target, box)} color={settings.arrowColor} onGrab={() => tool === 'select' && setDrag({ id, index, target, key: keyOf(target) })} onOpen={() => open && actions.onPick({ id, box: open.box })} />
+        }))}
         {plan.details.map(d => {
           const c = circles[d.id], cx = c.x + c.w / 2, cy = c.y + c.h / 2, clip = `clip-${page.id}-${d.id}`
           return (
@@ -325,7 +363,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
           const box = views[line.view]
           return box && <Dimension key={m.id + i} points={line.points.map(within(box))} number={m.number} settings={settings} onRemove={editing && (() => actions.onRemoveLine(m, i))} />
         }))}
-        <Callouts placed={placed} pack={pack} settings={settings} selected={selected} drag={drag} figures={boxes} onPick={actions.onPick}
+        <Callouts placed={placed} pack={pack} settings={settings} selected={selected} drag={drag} figures={boxes} ends={page.kind === 'labels' ? (id, start, at, box) => arrowToBox(start, markerBox(labelOf(id)!, labels, at, box)) : undefined} onPick={actions.onPick}
           onGrab={(id, index) => { const target = pack.callouts.find(c => c.id === id)!.targets[index]; if (tool === 'select') setDrag({ id, index, target, key: keyOf(target) }) }} />
         {live.length > 1 && (tool === 'measure' ? <Dimension points={live} settings={settings} /> : <StrokePath stroke={{ ...pen, points: live.map(([x, y]) => ({ x, y })) }} box={{ x: 0, y: 0, w: 1, h: 1 }} />)}
         {lens && <circle cx={lens.center[0]} cy={lens.center[1]} r={Math.max(4, lens.radius)} fill="rgba(18,156,140,.08)" stroke={TEAL} strokeWidth={1.6} />}
@@ -346,11 +384,17 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
       ))}
       {plan.table && (
         <div style={{ position: 'absolute', right: 24, top, width: plan.tableWidth }}>
-          {plan.table === 'bom' ? <BomTable pack={pack} height={SHEET_H - top - 24} actions={actions} /> : plan.table === 'labels' ? <LabelCards pack={pack} actions={actions} /> : <MeasurementsTable pack={pack} height={SHEET_H - top - 24} actions={actions} />}
+          {plan.table === 'bom' ? <BomTable pack={pack} height={SHEET_H - top - 24} actions={actions} /> : plan.table === 'labels' ? <LabelCards pack={pack} shown={new Set(inputs.map(i => labelOf(i.id)!.id))} color={settings.arrowColor} actions={actions} /> : <MeasurementsTable pack={pack} height={SHEET_H - top - 24} actions={actions} />}
         </div>
       )}
+      {focus && (
+        <label className="focuspick noprint" style={{ left: area.x + 4, top: top - 6 }}>Shown on
+          <select value={focusValue(page.focus, pack)!} onChange={e => actions.onFocus(page, e.target.value)}>{focusOptions(pack).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        </label>
+      )}
+      {page.kind === 'labels' && !focus && <div className="emptypage noprint" style={{ top }}>Add a front or back drawing first</div>}
       {page.kind === 'details' && !plan.details.length && <div className="emptypage noprint" style={{ top }}>{pack.details.length > 0 && 'The first two details sit beside the BOM. '}Pick a drawing from the library, or choose the magnifier and drag a circle over a detail on page 2</div>}
-      {!plan.views.length && !plan.details.length && page.kind !== 'details' && page.kind !== 'blank' && <div className="emptypage noprint" style={{ top }}>{pageLabel(page.kind)}: this page type isn't built yet</div>}
+      {!plan.views.length && !plan.details.length && page.kind !== 'labels' && page.kind !== 'details' && page.kind !== 'blank' && <div className="emptypage noprint" style={{ top }}>{pageLabel(page.kind)}: this page type isn't built yet</div>}
     </div>
   )
 }

@@ -61,14 +61,19 @@ export function MeasurePalette({ rows, style, onSave, onClose }: { rows: Measure
   )
 }
 
-export function LabelPicker({ labels, current, style, onPick, onNew, onDelete, onClose }: { labels: Material[]; current: string | null; style: React.CSSProperties; onPick: (id: string) => void; onNew: () => void; onDelete?: () => void; onClose: () => void }) {
+export function LabelPicker({ labels, current, style, onPick, onNew, onDelete, onAdjust, onClose }: { labels: Material[]; current: string | null; style: React.CSSProperties; onAdjust: (label: Material) => void; onPick: (id: string) => void; onNew: () => void; onDelete?: () => void; onClose: () => void }) {
+  const chosen = labels.find(l => l.id === current)
+  const slider = (name: string, key: 'marker_width' | 'marker_angle', least: number, most: number, step: number) => chosen && (
+    <label className="markerfact">{name}<input type="range" min={least} max={most} step={step} defaultValue={chosen[key]} onPointerUp={e => onAdjust({ ...chosen, [key]: Number(e.currentTarget.value) })} onKeyUp={e => onAdjust({ ...chosen, [key]: Number(e.currentTarget.value) })} /></label>
+  )
   return (
     <div className="palette" style={{ width: 270, ...style }} role="dialog" aria-label="Choose a label" onClick={e => e.stopPropagation()}>
       <Head title="Which label goes here?" onClose={onClose} />
       <div style={{ padding: 8 }}>
         {labels.map(l => <button key={l.id} className={`alt ${l.id === current ? 'on' : ''}`} onClick={() => onPick(l.id)}><span style={{ fontSize: 13 }}>{l.name}</span></button>)}
         <button className="alt" onClick={onNew}><span style={{ fontSize: 13 }}>+ New label</span></button>
-        {onDelete && <button className="alt" onClick={onDelete} style={{ color: '#A3202F' }}><span style={{ fontSize: 13 }}>Delete this arrow</span></button>}
+        {slider('Size', 'marker_width', 0.04, 0.5, 0.01)}{slider('Angle', 'marker_angle', -90, 90, 5)}
+        {onDelete && <button className="alt" onClick={onDelete} style={{ color: '#A3202F' }}><span style={{ fontSize: 13 }}>Take off the garment</span></button>}
       </div>
     </div>
   )

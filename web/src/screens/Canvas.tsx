@@ -5,12 +5,15 @@ import { FabricPalette, isFabric, NO_FABRIC } from '../components/FabricPalette'
 import { FinishPicker, type Draft } from '../components/FinishPicker'
 import { ArrowIcon, FabricIcon, Gear, Half, LensIcon, LibraryIcon, PenIcon, PointerIcon, RulerIcon } from '../components/icons'
 import { DrawingForm, LibraryPalette, type Stamp } from '../components/LibraryPalette'
+import { LabelSpec, type NewLabel } from '../components/Labels'
 import { SettingsPalette } from '../components/SettingsPalette'
 import { detailsFitBesideBom, Sheet, type Pen, type SheetActions, type Tool } from '../components/Sheet'
 import { DrawPalette, LabelPicker, MeasurePalette } from '../components/ToolPalettes'
 import { TopBar } from '../components/TopBar'
 import { api, type RowKind } from '../lib/api'
 import { SHEET_H, SHEET_W, type Rect } from '../lib/layout'
+import { WHOLE } from '../lib/crop'
+import { focusValue, labelFocus } from '../lib/labels'
 import { pageLabel } from '../lib/pages'
 import { loadSettings, saveSettings } from '../lib/settings'
 import { DEFAULT_SETTINGS, type CanvasSettings, type Collection, type Detail, type DrawingName, type Material, type Options, type Page, type PageKind, type StyleCard, type Target, type TechPack, type View } from '../lib/types'
@@ -50,6 +53,7 @@ export function Canvas({ styleId, library, onHome }: {
   const [measuring, setMeasuring] = useState<Measuring | null>(null)
   const [stamp, setStamp] = useState<Stamp | null>(null)
   const [saving, setSaving] = useState<Detail | 'new' | null>(null)
+  const [labelSpec, setLabelSpec] = useState<string | null>(null)
   const [libraryVersion, setLibraryVersion] = useState(0)
   const [menu, setMenu] = useState(false)
   const [current, setCurrent] = useState(0)
@@ -71,7 +75,7 @@ export function Canvas({ styleId, library, onHome }: {
     return () => clearTimeout(timer)
   }, [note])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(null); setMenu(false); setExtraArrow(null); setMeasuring(null); setPicking(null); setStamp(null); setSaving(null); setTool('select') } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(null); setMenu(false); setExtraArrow(null); setMeasuring(null); setPicking(null); setStamp(null); setSaving(null); setLabelSpec(null); setTool('select') } }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -185,7 +189,23 @@ export function Canvas({ styleId, library, onHome }: {
   const placeLabel = (materialId: string) => {
     const { calloutId, target } = picking!
     setPicking(null)
-    run(() => calloutId ? api.saveRow(pack.id, 'callouts', { ...row(pack.callouts, calloutId), material_id: materialId }) : api.addRow(pack.id, 'callouts', { material_id: materialId, targets: [target!] }))
+    const existing = pack.callouts.find(c => c.material_id === materialId)
+    const elsewhere = (t: Target) => t.view !== target!.view || t.detail_id !== target!.detail_id
+    run(() => calloutId ? api.saveRow(pack.id, 'callouts', { ...row(pack.callouts, calloutId), material_id: materialId })
+      : existing ? api.saveRow(pack.id, 'callouts', { ...existing, targets: [...existing.targets.filter(elsewhere), target!] })
+        : api.addRow(pack.id, 'callouts', { material_id: materialId, targets: [target!] }))
+  }
+  const showLabels = async (page: Page, labels: { id: string; role: string }[]) => {
+    const focus = labelFocus(page.focus, pack)
+    if (!focus) return
+    if (!page.focus) await api.saveRow(pack.id, 'pages', { ...page, focus: focusValue(page.focus, pack)! })
+    for (const label of labels.filter(l => l.role === 'label')) await api.placeLabel(pack.id, label.id, focus)
+  }
+  const addLabel = async ({ asset, crop, ...facts }: NewLabel) => {
+    const artwork = crop === WHOLE ? asset : await api.cropAsset(asset.id, crop)
+    const label = await api.addRow(pack.id, 'materials', { ...facts, role: 'label', swatch_asset_id: artwork.id })
+    await showLabels(pack.pages.find(p => p.id === labelSpec)!, [{ id: label.id, role: 'label' }])
+    await reload()
   }
   const isInside = (page: Page, target: Target) => page.kind === 'internal_bom' && !target.detail_id
   const actionsFor = (page: Page): SheetActions => ({
@@ -204,8 +224,11 @@ export function Canvas({ styleId, library, onHome }: {
     }),
     onMaterial: material => run(() => api.saveRow(pack.id, 'materials', material)),
     onMaterialImage: (material, file) => run(async () => { const asset = await api.upload(file); await api.saveRow(pack.id, 'materials', { ...material, swatch_asset_id: asset.id }) }),
-    onAddMaterial: role => run(() => api.addRow(pack.id, 'materials', { role, name: role === 'label' ? 'New label' : 'New material' })),
-    onAssume: role => run(async () => { const added = await api.assumeMaterials(pack.id, role); setNote(added.length ? `Added ${added.length}. Check them under "to confirm"` : 'Nothing new to add for this garment type') }),
+    onAddMaterial: role => run(async () => { const added = await api.addRow(pack.id, 'materials', { role, name: role === 'label' ? 'New label' : 'New material' }); if (page.kind === 'labels') await showLabels(page, [added]) }),
+    onLabelSpec: () => { setPicking(null); setLabelSpec(page.id) },
+    onShowLabel: label => run(async () => showLabels(page, [label])),
+    onFocus: (shown, focus) => run(async () => { await api.saveRow(pack.id, 'pages', { ...shown, focus }); await showLabels({ ...shown, focus }, pack.materials) }),
+    onAssume: role => run(async () => { const added = await api.assumeMaterials(pack.id, role); if (page.kind === 'labels') await showLabels(page, added); setNote(added.length ? `Added ${added.length}. Check them under "to confirm"` : 'Nothing new to add for this garment type') }),
     onMeasurement: measurement => run(() => api.saveRow(pack.id, 'measurements', measurement)),
     onAddMeasurement: () => run(() => api.addRow(pack.id, 'measurements', { name: 'New measurement' })),
     onDeleteRow: (kind, id) => run(() => api.deleteRow(pack.id, kind, id)),
@@ -288,6 +311,7 @@ export function Canvas({ styleId, library, onHome }: {
           )}
           {saving && <DrawingForm key={saving === 'new' ? 'new' : saving.id} title={saving === 'new' ? 'Add my own drawing' : 'Save to the library'} needsFile={saving === 'new'} parts={library.options.parts} style={{ left: 16, top: 68 }} onSave={saveDrawing} onClose={() => setSaving(null)}
             start={saving === 'new' ? undefined : { title: saving.title, shows: saving.asset_id ? 'opened' : 'closeup', element: pack.callouts.find(c => c.targets.some(t => t.detail_id === saving.id))?.element }} />}
+          {labelSpec && <LabelSpec style={{ left: '50%', top: 76, transform: 'translateX(-50%)' }} onAdd={addLabel} onClose={() => setLabelSpec(null)} />}
           {tool === 'draw' && <DrawPalette pen={pen} canUndo={canUndo} style={{ left: 16, top: 68 }} onPen={setPen} onClose={() => setTool('select')} onUndo={() => lastDrawn && changeStrokes(lastDrawn, strokes => strokes.slice(0, -1))} />}
           {tool === 'fabric' && (
             <FabricPalette materials={pack.materials} active={fabric} hasFills={pack.figures.some(f => f.fills.length)} style={{ left: 16, top: 68 }}
@@ -315,7 +339,7 @@ export function Canvas({ styleId, library, onHome }: {
                         {measuring?.page === page.id && <MeasurePalette rows={pack.measurements} style={{ left: Math.min(Math.max(measuring.at[0] + 16, 8), SHEET_W - 300), top: Math.min(measuring.at[1], SHEET_H - 200) }} onSave={saveMeasure} onClose={() => setMeasuring(null)} />}
                         {pick && page.kind === 'labels' && (
                           <LabelPicker labels={pack.materials.filter(m => m.role === 'label')} current={callout?.material_id ?? null} style={{ left: Math.min(pick.box.x + 14, SHEET_W - 290), top: Math.min(pick.box.y + pick.box.h + 10, SHEET_H - 260) }}
-                            onPick={placeLabel} onClose={closePicker} onDelete={callout && (() => { setPicking(null); run(() => api.deleteRow(pack.id, 'callouts', callout.id)) })}
+                            onPick={placeLabel} onAdjust={label => run(() => api.saveRow(pack.id, 'materials', label))} onClose={closePicker} onDelete={callout && (() => { setPicking(null); run(() => api.deleteRow(pack.id, 'callouts', callout.id)) })}
                             onNew={() => { const { target } = pick; setPicking(null); run(async () => { const label = await api.addRow(pack.id, 'materials', { role: 'label', name: 'New label' }); if (target) await api.addRow(pack.id, 'callouts', { material_id: label.id, targets: [target] }) }) }} />
                         )}
                         {pick && page.kind !== 'labels' && (pick.target || callout) && (

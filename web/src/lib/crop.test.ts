@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { cropBetween, placeUpload, WHOLE, withoutAsset } from './crop'
 import type { Asset } from './types'
 
-const asset = (id: string, figures: Asset['figures']): Asset => ({ id, figures, original_name: id, width: 10, height: 10, page_count: 1 })
+const asset = (id: string, figures: Asset['figures']): Asset => ({ id, figures, original_name: id, width: 10, height: 10, page_count: 1, sizes_cm: [] })
 const left = { x: 0, y: 0, width: 0.4, height: 1 }
 const right = { x: 0.5, y: 0, width: 0.4, height: 1 }
 

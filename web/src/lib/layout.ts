@@ -183,6 +183,12 @@ export function placeCallouts(labels: LabelInput[], figures: Figures, area: Rect
   return [...untangled(groups, columns, free), ...notes]
 }
 
+export function arrowToBox([x, y]: Point, box: Rect): Point {
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2
+  const share = Math.max(Math.abs(x - cx) / (box.w / 2), Math.abs(y - cy) / (box.h / 2))
+  return share <= 1 ? [cx, cy] : [cx + (x - cx) / share, cy + (y - cy) / share]
+}
+
 export function arrowGeometry(start: Point, tip: Point, strokePx: number) {
   const [x0, y0] = start, [x1, y1] = tip
   const length = Math.hypot(x1 - x0, y1 - y0) || 1

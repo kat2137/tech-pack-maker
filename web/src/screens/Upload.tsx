@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { CropFrame } from '../components/CropFrame'
 import { UploadArrow } from '../components/icons'
 import { TopBar } from '../components/TopBar'
 import { api, assetUrl } from '../lib/api'
-import { cropBetween, placeUpload, withoutAsset, type PdfChoice, type Placements } from '../lib/crop'
+import { placeUpload, withoutAsset, type PdfChoice, type Placements } from '../lib/crop'
 import { ACCEPT } from '../lib/files'
 import { VIEW_LABELS } from '../lib/pages'
-import type { Asset, Collection, Crop, Options, View } from '../lib/types'
+import type { Asset, Collection, Options, View } from '../lib/types'
 
 const VIEWS: View[] = ['front', 'back', 'inner_front', 'inner_back']
 const HINTS: Record<View, string> = { front: 'required', back: 'seams, slit', inner_front: 'lining, facings', inner_back: 'lining, labels' }
@@ -17,28 +18,6 @@ interface Details {
 
 function Step({ n, label, state }: { n: number; label: string; state: 'done' | 'on' | '' }) {
   return <div className={`step ${state}`}><span className="dot">{state === 'done' ? '✓' : n}</span>{label}</div>
-}
-
-function CropFrame({ asset, crop, onCrop }: { asset: Asset; crop: Crop; onCrop: (crop: Crop) => void }) {
-  const frame = useRef<HTMLDivElement>(null)
-  const [drag, setDrag] = useState<{ from: [number, number]; to: [number, number] } | null>(null)
-  const at = (e: React.PointerEvent): [number, number] => {
-    const r = frame.current!.getBoundingClientRect()
-    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
-  }
-  const shown = (drag && cropBetween(drag.from, drag.to)) ?? crop
-  const percent = (value: number) => `${value * 100}%`
-  return (
-    <div className="viewer">
-      <div ref={frame} className="cropframe" style={{ aspectRatio: `${asset.width} / ${asset.height}` }}
-        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ from: at(e), to: at(e) }) }}
-        onPointerMove={e => drag && setDrag({ ...drag, to: at(e) })}
-        onPointerUp={() => { const next = drag && cropBetween(drag.from, drag.to); setDrag(null); if (next) onCrop(next) }}>
-        <img src={assetUrl(asset.id)} alt="" draggable={false} />
-        <div className="cropbox" style={{ left: percent(shown.x), top: percent(shown.y), width: percent(shown.width), height: percent(shown.height) }} />
-      </div>
-    </div>
-  )
 }
 
 export function Upload({ initialFile, initialCollection, collections, options, onCancel, onCreated }: {
