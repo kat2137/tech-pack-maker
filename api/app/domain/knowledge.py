@@ -1,0 +1,66 @@
+from collections.abc import Iterable
+
+from app.models import (
+    Callout,
+    Knowledge,
+    KnowledgeFields,
+    KnowledgeKind,
+    Material,
+    MaterialRole,
+    Origin,
+    Style,
+)
+
+
+def _same(left: str | None, right: str | None) -> bool:
+    return (left or "").strip().casefold() == (right or "").strip().casefold()
+
+
+def main_material(materials: Iterable[Material]) -> Material | None:
+    return next((item for item in materials if item.role == MaterialRole.MAIN), None)
+
+
+def rank(
+    entries: Iterable[Knowledge],
+    *,
+    elements: set[str],
+    garment_type: str,
+    fabric: str,
+) -> list[Knowledge]:
+    matching = [
+        entry
+        for entry in entries
+        if (entry.element is None or entry.element in elements)
+        and (not entry.garment_type or _same(entry.garment_type, garment_type))
+        and (not entry.fabric or _same(entry.fabric, fabric))
+    ]
+    return sorted(matching, key=_strength, reverse=True)
+
+
+def _strength(entry: Knowledge) -> tuple[int, bool]:
+    specificity = sum(map(bool, (entry.element, entry.garment_type, entry.fabric)))
+    return specificity, entry.reviewed
+
+
+def learn_from(
+    style: Style, callouts: Iterable[Callout], fabric: str, known: Iterable[Knowledge]
+) -> list[KnowledgeFields]:
+    seen = {(entry.element, entry.text.casefold()) for entry in known}
+    fresh = {
+        (callout.element, callout.text.casefold()): callout
+        for callout in callouts
+        if callout.element and callout.text
+    }
+    return [
+        KnowledgeFields(
+            kind=KnowledgeKind.CALLOUT,
+            text=callout.text,
+            element=callout.element,
+            garment_type=style.garment_type or None,
+            fabric=fabric or None,
+            origin=Origin.EXTRACTED,
+            source_ref=" ".join(filter(None, (style.brand, style.season, style.name)))[:200],
+        )
+        for key, callout in fresh.items()
+        if key not in seen
+    ]

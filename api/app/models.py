@@ -1,0 +1,207 @@
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Annotated
+from uuid import uuid4
+
+from pydantic import StringConstraints
+from sqlalchemy import JSON, UniqueConstraint
+from sqlmodel import Field, SQLModel
+
+Line = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,59}$")]
+HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
+Fraction = Annotated[float, Field(ge=0, le=1)]
+
+
+class View(StrEnum):
+    FRONT = "front"
+    BACK = "back"
+    INNER_FRONT = "inner_front"
+    INNER_BACK = "inner_back"
+
+
+class PageKind(StrEnum):
+    FLATS = "flats"
+    CONSTRUCTION = "construction"
+    INTERNAL_BOM = "internal_bom"
+    MEASUREMENTS = "measurements"
+    GRADING = "grading"
+    LABELS = "labels"
+    PACKAGING = "packaging"
+    ARTWORK = "artwork"
+    COLORWAYS = "colorways"
+    FIT_COMMENTS = "fit_comments"
+    BLANK = "blank"
+
+
+class MaterialRole(StrEnum):
+    MAIN = "main"
+    CONTRAST = "contrast"
+    LINING = "lining"
+    INTERFACING = "interfacing"
+    TRIM = "trim"
+    THREAD = "thread"
+    LABEL = "label"
+
+
+class Source(StrEnum):
+    OBSERVED = "observed"
+    INFERRED = "inferred"
+    MANUAL = "manual"
+
+
+class KnowledgeKind(StrEnum):
+    CALLOUT = "callout"
+    BOM = "bom"
+
+
+class Origin(StrEnum):
+    WRITTEN = "written"
+    EXTRACTED = "extracted"
+
+
+class Point(SQLModel):
+    x: Fraction
+    y: Fraction
+
+
+class Target(Point):
+    view: View
+
+
+class DimensionLine(SQLModel):
+    view: View
+    points: list[Point] = Field(min_length=2, max_length=50)
+
+
+class Crop(Point):
+    width: Annotated[float, Field(gt=0, le=1)]
+    height: Annotated[float, Field(gt=0, le=1)]
+
+
+def new_id() -> str:
+    return uuid4().hex
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+class Identified(SQLModel):
+    id: str = Field(default_factory=new_id, primary_key=True)
+
+
+class InStyle(Identified):
+    style_id: str = Field(foreign_key="style.id", ondelete="CASCADE", index=True)
+
+
+class StyleFields(SQLModel):
+    name: Name
+    style_no: Line = ""
+    brand: Line = ""
+    season: Line = ""
+    technical_designer: Line = ""
+    factory: Line = ""
+    colorway: Line = ""
+    sample_size: Line = ""
+    size_range: Line = ""
+    description: Text = ""
+    garment_type: Line = ""
+
+
+class Style(StyleFields, Identified, table=True):
+    workspace_id: str = Field(index=True)
+    created_at: datetime = Field(default_factory=now)
+    updated_at: datetime = Field(default_factory=now)
+
+
+class Asset(Identified, table=True):
+    workspace_id: str = Field(index=True)
+    original_name: str
+    width: int
+    height: int
+
+
+class FigureFields(SQLModel):
+    asset_id: str = Field(foreign_key="asset.id")
+    crop: Crop | None = Field(default=None, sa_type=JSON)
+
+
+class Figure(FigureFields, InStyle, table=True):
+    __table_args__ = (UniqueConstraint("style_id", "view"),)
+    view: View
+
+
+class PageFields(SQLModel):
+    kind: PageKind
+    title: Line = ""
+    position: int = 0
+
+
+class Page(PageFields, InStyle, table=True):
+    pass
+
+
+class Checked(SQLModel):
+    source: Source = Source.MANUAL
+    confirmed: bool = False
+
+
+class MaterialFields(Checked):
+    role: MaterialRole
+    name: Name
+    construction: Line = ""
+    composition: Line = ""
+    color_hex: HexColor | None = None
+    swatch_asset_id: str | None = Field(default=None, foreign_key="asset.id")
+    placement: Line = ""
+    quantity: Annotated[float, Field(ge=0)] | None = None
+    unit: Line = ""
+    position: int = 0
+
+
+class Material(MaterialFields, InStyle, table=True):
+    pass
+
+
+class CalloutFields(Checked):
+    text: Text = ""
+    element: Slug | None = None
+    targets: list[Target] = Field(default_factory=list, max_length=20, sa_type=JSON)
+    internal: bool = False
+    position: int = 0
+
+
+class Callout(CalloutFields, InStyle, table=True):
+    pass
+
+
+class MeasurementFields(Checked):
+    name: Name
+    value_cm: Annotated[float, Field(ge=0)] | None = None
+    tolerance_cm: Annotated[float, Field(ge=0)] | None = None
+    lines: list[DimensionLine] = Field(default_factory=list, max_length=10, sa_type=JSON)
+    position: int = 0
+
+
+class Measurement(MeasurementFields, InStyle, table=True):
+    pass
+
+
+class KnowledgeFields(SQLModel):
+    kind: KnowledgeKind
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    element: Slug | None = None
+    garment_type: Line | None = None
+    fabric: Line | None = None
+    role: MaterialRole | None = None
+    placement: Line = ""
+    origin: Origin = Origin.WRITTEN
+    source_ref: Line = ""
+    reviewed: bool = False
+
+
+class Knowledge(KnowledgeFields, Identified, table=True):
+    workspace_id: str = Field(index=True)
