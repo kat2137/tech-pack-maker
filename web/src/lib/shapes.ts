@@ -19,6 +19,18 @@ export function pathOf(points: Point[], curved: boolean): string {
   })].join(' ')
 }
 
+interface Place { x: number; y: number }
+
+const same = (a: Place, b: Place) => a.x === b.x && a.y === b.y
+const limited = (shift: number, values: number[]) => Math.min(1 - Math.max(...values), Math.max(-Math.min(...values), shift))
+
+export function reshaped(points: Place[], index: number | null, by: Place): Place[] {
+  const moves = (p: Place, i: number) => index === null || i === index || (points.length > 2 && same(points[0], points.at(-1)!) && same(p, points[index]))
+  const moving = points.filter(moves)
+  const x = limited(by.x, moving.map(p => p.x)), y = limited(by.y, moving.map(p => p.y))
+  return points.map((p, i) => (moves(p, i) ? { x: p.x + x, y: p.y + y } : p))
+}
+
 export function midpoint(points: Point[]): Point {
   const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]))
   let left = lengths.reduce((sum, length) => sum + length, 0) / 2

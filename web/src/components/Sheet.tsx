@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { detailUrl, figureUrl } from '../lib/api'
 import { arrowGeometry, detailGrid, fitPair, placeCallouts, SHEET_H, SHEET_W, type Figures, type Placed, type Point, type Rect } from '../lib/layout'
 import { pageLabel, VIEW_LABELS } from '../lib/pages'
-import { midpoint, pathOf, simplified } from '../lib/shapes'
+import { midpoint, pathOf, reshaped, simplified } from '../lib/shapes'
 import type { CanvasSettings, Detail, Measurement, Page, Stroke, StrokeKind, StyleFields, Target, TechPack, View } from '../lib/types'
 import { Editable } from './Editable'
 import { Header, headerHeight } from './Header'
@@ -13,7 +13,7 @@ const WIDE = { aspect: 0.8, stretch: 1.18 }
 const DEFAULT_RADIUS = 0.12, SMALLEST_RADIUS = 0.02, LARGEST_RADIUS = 0.6
 const INSIDE: View[] = ['inner_front', 'inner_back']
 
-export type Tool = 'select' | 'arrow' | 'draw' | 'closeup' | 'measure' | 'fabric'
+export type Tool = 'select' | 'arrow' | 'library' | 'draw' | 'closeup' | 'measure' | 'fabric'
 export interface Pen { kind: StrokeKind; curved: boolean }
 export interface LabelHit { id: string; box: Rect }
 export interface SheetActions extends TableActions {
@@ -25,6 +25,8 @@ export interface SheetActions extends TableActions {
   onHeader: (key: Exclude<keyof StyleFields, 'collection_id'>, value: string) => void
   onStroke: (key: string, points: { x: number; y: number }[]) => void
   onRemoveStroke: (key: string, index: number) => void
+  onChangeStroke: (key: string, index: number, points: { x: number; y: number }[]) => void
+  onSaveDetail: (detail: Detail) => void
   onCloseUp: (place: { view: View; x: number; y: number; radius: number }) => void
   onDetail: (detail: Detail) => void
   onRemoveDetail: (id: string) => void
@@ -91,6 +93,18 @@ function Dimension({ points, number, settings, onRemove }: { points: Point[]; nu
   )
 }
 
+function Handles({ stroke, box, onGrab }: { stroke: Pick<Stroke, 'curved' | 'points'>; box: Rect; onGrab: (index: number | null, e: React.PointerEvent) => void }) {
+  const quiet = (e: React.MouseEvent) => e.stopPropagation()
+  const points = stroke.points.map(within(box))
+  return (
+    <g className="editonly">
+      <path className="grab whole" d={pathOf(points, stroke.curved)} onPointerDown={e => onGrab(null, e)} onClick={quiet}><title>Drag to move</title></path>
+      {points.map(([x, y], i) => <circle key={i} className="knob" cx={x} cy={y} r={4.5} onPointerDown={e => onGrab(i, e)} onClick={quiet}><title>Drag to reshape</title></circle>)}
+    </g>
+  )
+}
+
+interface Bend { key: string; index: number; point: number | null; from: Point; points: { x: number; y: number }[] }
 interface Drag { id: string; index: number; target: Target; key: string }
 
 function Callouts({ placed, pack, settings, selected, drag, figures, onPick, onGrab }: {
@@ -147,6 +161,8 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
   const svg = useRef<SVGSVGElement>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [path, setPath] = useState<{ key: string; points: Point[] } | null>(null)
+  const [bend, setBend] = useState<Bend | null>(null)
+  const bent = useRef(false)
   const [cursor, setCursor] = useState<Point | null>(null)
   const [lens, setLens] = useState<{ view: View; center: Point; radius: number } | null>(null)
   const plan = planPage(page, pack)
@@ -216,7 +232,18 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
     return () => window.removeEventListener('keydown', onKey, true)
   })
 
+  const bendStroke = (key: string, index: number, strokes: Stroke[]) => (point: number | null, e: React.PointerEvent) => {
+    if (path) return
+    e.stopPropagation()
+    setCursor(null)
+    setBend({ key, index, point, from: pointAt(e), points: strokes[index].points })
+  }
+  const bentPoints = (at: Point) => {
+    const box = boxes[bend!.key]!
+    return reshaped(bend!.points, bend!.point, { x: (at[0] - bend!.from[0]) / box.w, y: (at[1] - bend!.from[1]) / box.h })
+  }
   const click = (e: React.MouseEvent) => {
+    if (bent.current) { bent.current = false; return }
     if (tool === 'select' || tool === 'closeup') return
     const at = pointAt(e), hit = boxAt(at)
     if (!pathing) { if (hit) actions.onPoint(targetIn(hit[0], at), at); return }
@@ -229,12 +256,15 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
   }
   const move = (e: React.PointerEvent) => {
     const at = pointAt(e)
+    if (bend) { setCursor(at); return }
     if (path) setCursor(at)
     if (lens) setLens({ ...lens, radius: Math.hypot(at[0] - lens.center[0], at[1] - lens.center[1]) })
     const hit = drag && boxAt(at)
     if (drag && hit) setDrag({ ...drag, key: hit[0], target: targetIn(hit[0], at) })
   }
   const release = () => {
+    if (bend && cursor && (cursor[0] !== bend.from[0] || cursor[1] !== bend.from[1])) { bent.current = true; setTimeout(() => { bent.current = false }); actions.onChangeStroke(bend.key, bend.index, bentPoints(cursor)) }
+    if (bend) { setBend(null); setCursor(null) }
     if (drag) actions.onMoveTip(drag.id, drag.index, drag.target)
     if (lens) {
       const box = views[lens.view]!
@@ -244,6 +274,15 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
     setDrag(null); setLens(null)
   }
   const editing = tool === 'select' || undefined
+  const drawStrokes = (key: string, strokes: Stroke[], box: Rect) => strokes.map((saved, i) => {
+    const stroke = bend && cursor && bend.key === key && bend.index === i ? { ...saved, points: bentPoints(cursor) } : saved
+    return (
+      <Fragment key={i}>
+        <StrokePath stroke={stroke} box={box} onRemove={editing && (() => actions.onRemoveStroke(key, i))} />
+        {tool === 'draw' && !path && <Handles stroke={stroke} box={box} onGrab={bendStroke(key, i, strokes)} />}
+      </Fragment>
+    )
+  })
   const live: Point[] = path ? [...path.points, ...(cursor ? [cursor] : [])] : []
   const showStrokes = (view: View) => page.kind === 'construction' || (page.kind === 'internal_bom' && INSIDE.includes(view)) || (page.kind === 'labels' && INSIDE.includes(view))
 
@@ -259,9 +298,9 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
           return (
             <g key={view}>
               <image href={figureUrl(pack.id, figure, plan.filled)} x={f.x} y={f.y} width={f.w} height={f.h} preserveAspectRatio="none" />
-              {showStrokes(view) && figure.strokes.map((s, i) => <StrokePath key={i} stroke={s} box={f} onRemove={editing && (() => actions.onRemoveStroke(view, i))} />)}
+              {showStrokes(view) && drawStrokes(view, figure.strokes, f)}
               <text x={f.x + f.w / 2} y={Math.min(f.y + f.h + 16, SHEET_H - 20)} textAnchor="middle" fontSize={10} fill={LABEL} letterSpacing=".14em">{VIEW_LABELS[view].toUpperCase()}</text>
-              {tool === 'closeup' && pack.details.filter(d => d.view === view).map(d => <circle key={d.id} className="editonly" cx={f.x + d.x * f.w} cy={f.y + d.y * f.h} r={d.radius * f.w} fill="none" stroke={TEAL} strokeDasharray="4 3" />)}
+              {tool === 'closeup' && pack.details.filter(d => d.view === view && !d.asset_id).map(d => <circle key={d.id} className="editonly" cx={f.x + d.x * f.w} cy={f.y + d.y * f.h} r={d.radius * f.w} fill="none" stroke={TEAL} strokeDasharray="4 3" />)}
             </g>
           )
         })}
@@ -269,12 +308,13 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
           const c = circles[d.id], cx = c.x + c.w / 2, cy = c.y + c.h / 2, clip = `clip-${page.id}-${d.id}`
           return (
             <g key={d.id}>
-              <clipPath id={clip}><circle cx={cx} cy={cy} r={c.w / 2} /></clipPath>
+              <clipPath id={clip}>{d.round ? <circle cx={cx} cy={cy} r={c.w / 2} /> : <rect x={c.x} y={c.y} width={c.w} height={c.h} />}</clipPath>
               <g clipPath={`url(#${clip})`}>
                 <image href={detailUrl(pack.id, d)} x={c.x} y={c.y} width={c.w} height={c.h} />
-                {d.strokes.map((s, i) => <StrokePath key={i} stroke={s} box={c} onRemove={editing && (() => actions.onRemoveStroke(d.id, i))} />)}
+                {drawStrokes(d.id, d.strokes, c)}
               </g>
-              <circle cx={cx} cy={cy} r={c.w / 2} fill="none" stroke={INK} strokeWidth={1.4} />
+              {d.round && <circle cx={cx} cy={cy} r={c.w / 2} fill="none" stroke={INK} strokeWidth={1.4} />}
+              {needsCheck(d) && <rect className="editonly" x={c.x - 4} y={c.y - 4} width={c.w + 8} height={c.h + 8} rx={3} fill="none" stroke={TEAL} strokeWidth={1.2} strokeDasharray="4 3" pointerEvents="none" />}
             </g>
           )
         })}
@@ -292,6 +332,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
         return (
           <Fragment key={d.id}>
             <div className="detailtitle" style={{ left: c.x - 40, top: c.y + c.w + 6, width: c.w + 80 }}><Editable value={d.title} label="Close-up title" className="plain" placeholder="Double-click to name this close-up" onSave={title => actions.onDetail({ ...d, title })} /></div>
+            <button className="detailsave noprint" style={{ left: c.x + c.w - 98, top: c.y }} onClick={() => actions.onSaveDetail(d)}>Save to library</button>
             <button className="detailremove noprint" style={{ left: c.x + c.w - 22, top: c.y }} onClick={() => actions.onRemoveDetail(d.id)} aria-label="Remove close-up" title="Remove close-up">✕</button>
           </Fragment>
         )
@@ -305,7 +346,7 @@ export function Sheet({ pack, page, settings, tool, pen, zoom, selected, actions
           {plan.table === 'bom' ? <BomTable pack={pack} height={SHEET_H - top - 24} actions={actions} /> : plan.table === 'labels' ? <LabelCards pack={pack} actions={actions} /> : <MeasurementsTable pack={pack} height={SHEET_H - top - 24} actions={actions} />}
         </div>
       )}
-      {page.kind === 'details' && !pack.details.length && <div className="emptypage noprint" style={{ top }}>Choose the magnifier, then drag a circle over a detail on page 2</div>}
+      {page.kind === 'details' && !pack.details.length && <div className="emptypage noprint" style={{ top }}>Pick a drawing from the library, or choose the magnifier and drag a circle over a detail on page 2</div>}
       {!plan.views.length && !plan.details.length && page.kind !== 'details' && page.kind !== 'blank' && <div className="emptypage noprint" style={{ top }}>{pageLabel(page.kind)}: this page type isn't built yet</div>}
     </div>
   )

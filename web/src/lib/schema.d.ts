@@ -162,6 +162,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/drawings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Drawings */
+        get: operations["list_drawings_api_drawings_get"];
+        put?: never;
+        /** Add Drawing */
+        post: operations["add_drawing_api_drawings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/drawings/{drawing_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Drawing */
+        delete: operations["delete_drawing_api_drawings__drawing_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/drawings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Drawings For Style */
+        get: operations["drawings_for_style_api_styles__style_id__drawings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/drawings/{drawing_id}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use Drawing */
+        post: operations["use_drawing_api_styles__style_id__drawings__drawing_id__use_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/styles/{style_id}/details/{detail_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Detail */
+        post: operations["save_detail_api_styles__style_id__details__detail_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/styles/{style_id}/materials/assume": {
         parameters: {
             query?: never;
@@ -573,13 +659,37 @@ export interface components {
         };
         /** DetailFields */
         DetailFields: {
+            /** @default manual */
+            source: components["schemas"]["Source"];
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** @default front */
             view: components["schemas"]["View"];
-            /** X */
+            /**
+             * X
+             * @default 0.5
+             */
             x: number;
-            /** Y */
+            /**
+             * Y
+             * @default 0.5
+             */
             y: number;
-            /** Radius */
+            /**
+             * Radius
+             * @default 0.5
+             */
             radius: number;
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Round
+             * @default true
+             */
+            round: boolean;
             /**
              * Title
              * @default
@@ -595,13 +705,37 @@ export interface components {
         };
         /** DetailRead */
         DetailRead: {
+            /** @default manual */
+            source: components["schemas"]["Source"];
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** @default front */
             view: components["schemas"]["View"];
-            /** X */
+            /**
+             * X
+             * @default 0.5
+             */
             x: number;
-            /** Y */
+            /**
+             * Y
+             * @default 0.5
+             */
             y: number;
-            /** Radius */
+            /**
+             * Radius
+             * @default 0.5
+             */
             radius: number;
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Round
+             * @default true
+             */
+            round: boolean;
             /**
              * Title
              * @default
@@ -621,13 +755,37 @@ export interface components {
         };
         /** DetailRow */
         DetailRow: {
+            /** @default manual */
+            source: components["schemas"]["Source"];
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** @default front */
             view: components["schemas"]["View"];
-            /** X */
+            /**
+             * X
+             * @default 0.5
+             */
             x: number;
-            /** Y */
+            /**
+             * Y
+             * @default 0.5
+             */
             y: number;
-            /** Radius */
+            /**
+             * Radius
+             * @default 0.5
+             */
             radius: number;
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Round
+             * @default true
+             */
+            round: boolean;
             /**
              * Title
              * @default
@@ -648,6 +806,98 @@ export interface components {
             view: components["schemas"]["View"];
             /** Points */
             points: components["schemas"]["Point"][];
+        };
+        /** DrawingInput */
+        DrawingInput: {
+            /** Title */
+            title: string;
+            shows: components["schemas"]["Shows"];
+            /** Element */
+            element?: string | null;
+            /**
+             * Garment Type
+             * @default
+             */
+            garment_type: string;
+            /**
+             * Source Ref
+             * @default
+             */
+            source_ref: string;
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Round
+             * @default false
+             */
+            round: boolean;
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /** Callouts */
+            callouts?: components["schemas"]["DrawingNote"][];
+            /** Materials */
+            materials?: components["schemas"]["DrawingMaterial"][];
+        };
+        /** DrawingMaterial */
+        DrawingMaterial: {
+            role: components["schemas"]["MaterialRole"];
+            /** Name */
+            name: string;
+            /**
+             * Placement
+             * @default
+             */
+            placement: string;
+        };
+        /** DrawingName */
+        DrawingName: {
+            /** Title */
+            title: string;
+            shows: components["schemas"]["Shows"];
+            /** Element */
+            element?: string | null;
+        };
+        /** DrawingNote */
+        DrawingNote: {
+            /** Text */
+            text: string;
+            /** Element */
+            element?: string | null;
+            /** Points */
+            points?: components["schemas"]["Point"][];
+        };
+        /** DrawingRead */
+        DrawingRead: {
+            /** Title */
+            title: string;
+            shows: components["schemas"]["Shows"];
+            /** Element */
+            element?: string | null;
+            /**
+             * Garment Type
+             * @default
+             */
+            garment_type: string;
+            /**
+             * Source Ref
+             * @default
+             */
+            source_ref: string;
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Round
+             * @default false
+             */
+            round: boolean;
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /** Callouts */
+            callouts?: components["schemas"]["DrawingNote"][];
+            /** Materials */
+            materials?: components["schemas"]["DrawingMaterial"][];
+            /** Id */
+            id: string;
         };
         /** FigureFields */
         FigureFields: {
@@ -1051,6 +1301,31 @@ export interface components {
             /** Views */
             views: components["schemas"]["View"][];
         };
+        /** Placement */
+        Placement: {
+            /** @default front */
+            view: components["schemas"]["View"];
+            /**
+             * X
+             * @default 0.5
+             */
+            x: number;
+            /**
+             * Y
+             * @default 0.5
+             */
+            y: number;
+            /**
+             * Size
+             * @default 0.25
+             */
+            size: number;
+            /**
+             * Mirrored
+             * @default false
+             */
+            mirrored: boolean;
+        };
         /** Point */
         Point: {
             /** X */
@@ -1058,6 +1333,11 @@ export interface components {
             /** Y */
             y: number;
         };
+        /**
+         * Shows
+         * @enum {string}
+         */
+        Shows: "closeup" | "opened" | "inside" | "element" | "hidden";
         /**
          * Source
          * @enum {string}
@@ -1736,6 +2016,193 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drawings_api_drawings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawingRead"][];
+                };
+            };
+        };
+    };
+    add_drawing_api_drawings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawingInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawingRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_drawing_api_drawings__drawing_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                drawing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    drawings_for_style_api_styles__style_id__drawings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawingRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    use_drawing_api_styles__style_id__drawings__drawing_id__use_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+                drawing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Placement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string | null;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_detail_api_styles__style_id__details__detail_id__save_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                style_id: string;
+                detail_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawingName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawingRead"];
+                };
             };
             /** @description Validation Error */
             422: {

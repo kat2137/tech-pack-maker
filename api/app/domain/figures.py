@@ -11,6 +11,8 @@ MIN_WIDTH_TO_HEIGHT = 0.12
 MIN_AREA_SHARE = 0.15
 FRAME_INK_SHARE = 0.06
 FRAMED_HEIGHT_SHARE = 0.25
+HEADER_WIDTH_SHARE = 0.8
+HEADER_SHAPE = 3
 MOST_FIGURES = 4
 MARGIN = 0.01
 
@@ -25,7 +27,13 @@ def suggested_figures(png: bytes) -> list[dict[str, float]]:
     stats = cv2.connectedComponentsWithStats(joined)[2][1:]
     if not len(stats):
         return []
-    garments = [row for row in stats if not _is_line(row) and not _frames_others(row, stats)]
+    garments = [
+        row
+        for row in stats
+        if not _is_line(row)
+        and not _is_header(row, small.shape[1])
+        and not _frames_others(row, stats)
+    ]
     if not garments:
         return []
     tallest = max(row[cv2.CC_STAT_HEIGHT] for row in garments)
@@ -46,6 +54,11 @@ def _box_area(row: np.ndarray) -> int:
 
 def _is_line(row: np.ndarray) -> bool:
     return row[cv2.CC_STAT_WIDTH] < MIN_WIDTH_TO_HEIGHT * row[cv2.CC_STAT_HEIGHT]
+
+
+def _is_header(row: np.ndarray, page_width: int) -> bool:
+    left, top, width, height = row[:4]
+    return top <= 1 and width > HEADER_WIDTH_SHARE * page_width and width > HEADER_SHAPE * height
 
 
 def _frames_others(row: np.ndarray, stats: np.ndarray) -> bool:

@@ -30,7 +30,7 @@ export function DrawPalette({ pen, canUndo, style, onPen, onUndo, onClose }: { p
         <button className={`chk ${pen.curved ? 'on' : ''}`} onClick={() => onPen({ ...pen, curved: !pen.curved })}><span>{pen.curved ? '✓' : ''}</span>Curved</button>
         <span style={{ flex: 1 }} /><button onClick={onUndo} disabled={!canUndo} style={{ fontSize: 13, textDecoration: 'underline' }}>Undo last line</button>
       </div>
-      <div className="palettenote">Click point by point. Double-click or press Enter to finish. Works on page 2, inside views and close-ups.</div>
+      <div className="palettenote">Click point by point. Double-click or press Enter to finish. Drag a point or a line to adjust it. Works on page 2, inside views and close-ups.</div>
     </div>
   )
 }

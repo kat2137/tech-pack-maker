@@ -26,6 +26,10 @@ export type View = Schemas['View']
 export type Asset = Required<Schemas['AssetRead']>
 export type Collection = Schemas['CollectionRead']
 export type Options = Schemas['Options']
+export type Drawing = Omit<Required<Schemas['DrawingRead']>, 'strokes'> & { strokes: Stroke[] }
+export type DrawingInput = Schemas['DrawingInput']
+export type DrawingName = Schemas['DrawingName']
+export type Shows = Schemas['Shows']
 export type Knowledge = Schemas['KnowledgeRead']
 
 export interface CanvasSettings {

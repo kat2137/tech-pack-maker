@@ -1,5 +1,5 @@
 import type {
-  Asset, CalloutFields, Collection, Figure, DetailFields, FigureFields, Knowledge, MaterialFields, Material, MeasurementFields, Options, PageFields, StyleCard, StyleFields, TechPack, View,
+  Asset, CalloutFields, Collection, Figure, DetailFields, Drawing, DrawingInput, DrawingName, FigureFields, Knowledge, MaterialFields, Material, MeasurementFields, Options, PageFields, StyleCard, StyleFields, TechPack, View,
 } from './types'
 
 const OFFLINE = 'The server is not answering. Check that it is still running in the terminal.'
@@ -43,6 +43,11 @@ export const api = {
   saveRow: <K extends RowKind>(id: string, kind: K, row: RowFields[K] & { id: string }) => call<RowFields[K] & { id: string }>('PUT', `/styles/${id}/${kind}/${row.id}`, row),
   deleteRow: (id: string, kind: RowKind, rowId: string) => call<void>('DELETE', `/styles/${id}/${kind}/${rowId}`),
   assumeMaterials: (id: string, role?: Material['role']) => call<Material[]>('POST', `/styles/${id}/materials/assume${role ? `?role=${role}` : ''}`),
+  drawings: (id: string) => call<Drawing[]>('GET', `/styles/${id}/drawings`),
+  addDrawing: (fields: DrawingInput) => call<Drawing>('POST', '/drawings', fields),
+  deleteDrawing: (drawingId: string) => call<void>('DELETE', `/drawings/${drawingId}`),
+  useDrawing: (id: string, drawingId: string, place: { view?: View; x?: number; y?: number; size?: number; mirrored?: boolean } = {}) => call<{ detail_id: string | null }>('POST', `/styles/${id}/drawings/${drawingId}/use`, place),
+  saveDetail: (id: string, detailId: string, name: DrawingName) => call<Drawing>('POST', `/styles/${id}/details/${detailId}/save`, name),
   suggestions: (id: string, element: string) => call<Knowledge[]>('GET', `/styles/${id}/suggestions?kind=callout&element=${encodeURIComponent(element)}`),
 }
 

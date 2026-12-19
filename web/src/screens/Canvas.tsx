@@ -3,7 +3,8 @@ import { AddPageMenu, type Suggestion } from '../components/AddPageMenu'
 import { ConfirmPalette } from '../components/ConfirmPalette'
 import { FabricPalette, isFabric, NO_FABRIC } from '../components/FabricPalette'
 import { FinishPicker, type Draft } from '../components/FinishPicker'
-import { ArrowIcon, FabricIcon, Gear, Half, LensIcon, PenIcon, PointerIcon, RulerIcon } from '../components/icons'
+import { ArrowIcon, FabricIcon, Gear, Half, LensIcon, LibraryIcon, PenIcon, PointerIcon, RulerIcon } from '../components/icons'
+import { DrawingForm, LibraryPalette, type Stamp } from '../components/LibraryPalette'
 import { SettingsPalette } from '../components/SettingsPalette'
 import { Sheet, type Pen, type SheetActions, type Tool } from '../components/Sheet'
 import { DrawPalette, LabelPicker, MeasurePalette } from '../components/ToolPalettes'
@@ -12,13 +13,14 @@ import { api, type RowKind } from '../lib/api'
 import { SHEET_H, SHEET_W, type Rect } from '../lib/layout'
 import { pageLabel } from '../lib/pages'
 import { loadSettings, saveSettings } from '../lib/settings'
-import { DEFAULT_SETTINGS, type CanvasSettings, type Collection, type Material, type Options, type Page, type PageKind, type StyleCard, type Target, type TechPack, type View } from '../lib/types'
+import { DEFAULT_SETTINGS, type CanvasSettings, type Collection, type Detail, type DrawingName, type Material, type Options, type Page, type PageKind, type StyleCard, type Target, type TechPack, type View } from '../lib/types'
 
 const MOST_FILLS = 100
 const TOOLS: { tool: Tool; label: string; icon: React.ReactNode }[] = [
   { tool: 'select', label: 'Select and move arrows', icon: <PointerIcon /> },
   { tool: 'arrow', label: 'Add an arrow', icon: <ArrowIcon /> },
   { tool: 'closeup', label: 'Close-up of a detail', icon: <LensIcon /> },
+  { tool: 'library', label: 'Detail library', icon: <LibraryIcon /> },
   { tool: 'draw', label: 'Draw on top', icon: <PenIcon /> },
   { tool: 'measure', label: 'Measure', icon: <RulerIcon /> },
   { tool: 'fabric', label: 'Fabric', icon: <FabricIcon /> },
@@ -26,6 +28,7 @@ const TOOLS: { tool: Tool; label: string; icon: React.ReactNode }[] = [
 
 const HOME: Partial<Record<Tool, PageKind>> = { arrow: 'construction', closeup: 'construction', measure: 'measurements', fabric: 'flats' }
 const HINTS: Partial<Record<Tool, string>> = { arrow: 'Click a detail on the drawing', closeup: 'Press on a detail and drag a circle around it', measure: 'Click the start and the end, then double-click. Add points between for curves', draw: 'Click point by point, double-click to finish' }
+const WITH_PANEL: Tool[] = ['fabric', 'draw', 'library']
 const ARROW_PAGES: PageKind[] = ['construction', 'internal_bom', 'details', 'labels']
 
 interface Measuring { page: string; view: View; points: { x: number; y: number }[]; at: [number, number] }
@@ -45,6 +48,9 @@ export function Canvas({ styleId, library, onHome }: {
   const [pen, setPen] = useState<Pen>({ kind: 'line', curved: false })
   const [lastDrawn, setLastDrawn] = useState<string | null>(null)
   const [measuring, setMeasuring] = useState<Measuring | null>(null)
+  const [stamp, setStamp] = useState<Stamp | null>(null)
+  const [saving, setSaving] = useState<Detail | 'new' | null>(null)
+  const [libraryVersion, setLibraryVersion] = useState(0)
   const [menu, setMenu] = useState(false)
   const [current, setCurrent] = useState(0)
   const [note, setNote] = useState('')
@@ -65,7 +71,7 @@ export function Canvas({ styleId, library, onHome }: {
     return () => clearTimeout(timer)
   }, [note])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(null); setMenu(false); setExtraArrow(null); setMeasuring(null); setPicking(null); setTool('select') } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(null); setMenu(false); setExtraArrow(null); setMeasuring(null); setPicking(null); setStamp(null); setSaving(null); setTool('select') } }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -91,7 +97,7 @@ export function Canvas({ styleId, library, onHome }: {
   const goTo = (i: number) => pages.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const row = <T extends { id: string }>(rows: T[], id: string) => rows.find(r => r.id === id)!
   const pickTool = (next: Tool) => {
-    setTool(next); setExtraArrow(null); setPicking(null); setMeasuring(null)
+    setTool(next); setExtraArrow(null); setPicking(null); setMeasuring(null); setStamp(null); setSaving(null)
     const here = pack.pages[current]?.kind
     const home = HOME[next]
     const useful = next === 'arrow' ? ARROW_PAGES.includes(here) : here === home
@@ -121,13 +127,49 @@ export function Canvas({ styleId, library, onHome }: {
   })
   const addCloseUp: SheetActions['onCloseUp'] = place => run(async () => {
     await api.addRow(pack.id, 'details', place)
+    setTool('select')
+    await showDetails()
+  })
+  const showDetails = async () => {
     const own = pack.pages.some(p => p.kind === 'details')
     const inside = pack.figures.some(f => f.view.startsWith('inner'))
     if (!own && inside) await api.addRow(pack.id, 'pages', { kind: 'details', title: pageLabel('details') })
-    setTool('select')
     const target = pack.pages.findIndex(p => p.kind === (own ? 'details' : 'internal_bom'))
     setTimeout(() => goTo(!own && inside ? pack.pages.length : target), 120)
+  }
+  const pickDrawing = (drawingId: string) => run(async () => {
+    await api.useDrawing(pack.id, drawingId)
+    setNote('Added. Check it under "to confirm"')
+    await showDetails()
   })
+  const pickShape = (next: Stamp | null) => {
+    if (next && !stamp) goTo(Math.max(0, pack.pages.findIndex(p => p.kind === 'construction')))
+    setStamp(next)
+  }
+  const placeShape = (page: Page, target: Target) => {
+    const drawable = !target.detail_id && (page.kind === 'construction' || (page.kind === 'internal_bom' && target.view.startsWith('inner')))
+    if (!drawable) { setNote('Place hidden parts on page 2 or on an inside view'); return }
+    const { drawing, size, mirrored } = stamp!
+    setStamp(null); setTool('draw'); setLastDrawn(target.view)
+    run(() => api.useDrawing(pack.id, drawing.id, { view: target.view, x: target.x, y: target.y, size, mirrored }))
+    setNote('Drag its points to fit your flat')
+  }
+  const saveDrawing = (name: DrawingName, file: File | null) => {
+    const detail = saving
+    setSaving(null)
+    run(async () => {
+      if (detail === 'new') {
+        const asset = await api.upload(file!, { clean: true })
+        const drawing = await api.addDrawing({ ...name, round: false, asset_id: asset.id, garment_type: pack.garment_type, source_ref: pack.name })
+        await api.useDrawing(pack.id, drawing.id)
+        await showDetails()
+      } else if (detail) {
+        await api.saveDetail(pack.id, detail.id, name)
+        setNote('Saved to the library')
+      }
+      setLibraryVersion(v => v + 1)
+    })
+  }
   const saveMeasure = ({ id, ...fields }: { id?: string; name: string; value_cm: number | null; tolerance_cm: number | null }) => {
     const line = { view: measuring!.view, points: measuring!.points }
     setMeasuring(null)
@@ -145,6 +187,8 @@ export function Canvas({ styleId, library, onHome }: {
   const actionsFor = (page: Page): SheetActions => ({
     onStroke: (key, points) => { setLastDrawn(key); changeStrokes(key, strokes => [...strokes, { ...pen, points }]) },
     onRemoveStroke: (key, index) => changeStrokes(key, strokes => strokes.filter((_, i) => i !== index)),
+    onChangeStroke: (key, index, points) => changeStrokes(key, strokes => strokes.map((s, i) => (i === index ? { ...s, points } : s))),
+    onSaveDetail: setSaving,
     onCloseUp: addCloseUp,
     onDetail: detail => run(() => api.saveRow(pack.id, 'details', detail)),
     onRemoveDetail: id => window.confirm('Delete this close-up and its arrows?') && run(() => api.deleteRow(pack.id, 'details', id)),
@@ -163,6 +207,7 @@ export function Canvas({ styleId, library, onHome }: {
     onDeleteRow: (kind, id) => run(() => api.deleteRow(pack.id, kind, id)),
     onPick: ({ id, box }) => { setOpen(null); setPicking({ page: page.id, box, calloutId: id, target: null }) },
     onPoint: (target, [x, y]) => {
+      if (tool === 'library') { if (stamp) placeShape(page, target); return }
       if (tool === 'fabric') {
         if (page.kind === 'flats') fillArea(target)
         else setNote('Fabric areas are set on page 1')
@@ -197,7 +242,7 @@ export function Canvas({ styleId, library, onHome }: {
   }
   const saveFabric = (material: Material) => run(() => api.saveRow(pack.id, 'materials', material))
   const confirm = (kind: string, id: string) => run(() => {
-    const rows = pack[kind as 'materials' | 'callouts' | 'measurements'] as { id: string }[]
+    const rows = pack[kind as 'materials' | 'callouts' | 'measurements' | 'details'] as { id: string }[]
     return api.saveRow(pack.id, kind as Exclude<RowKind, 'pages'>, { ...row(rows, id), confirmed: true } as never)
   })
   const print = () => { setOpen(null); setPicking(null); setTimeout(() => window.print(), 50) }
@@ -206,6 +251,7 @@ export function Canvas({ styleId, library, onHome }: {
     run(() => api.addRow(pack.id, 'pages', { kind, title: pageLabel(kind) })).then(() => setTimeout(() => goTo(pack.pages.length), 80))
   }
   const openOutlines = pack.figures.filter(f => !f.outline_closed)
+  const panel = WITH_PANEL.includes(tool) || !!saving
   const hint = extraArrow ? 'Click where the extra arrow should point' : HINTS[tool]
   const canUndo = !!lastDrawn && !![...pack.figures.filter(f => f.view === lastDrawn), ...pack.details.filter(d => d.id === lastDrawn)][0]?.strokes.length
 
@@ -232,6 +278,12 @@ export function Canvas({ styleId, library, onHome }: {
                 onFabricType={(id, construction) => run(() => api.saveRow(pack.id, 'materials', { ...row(pack.materials, id), construction }))} />
             )}
           </div>
+          {tool === 'library' && !saving && (
+            <LibraryPalette styleId={pack.id} parts={library.options.parts} version={libraryVersion} stamp={stamp} style={{ left: 16, top: 68 }} onUse={d => pickDrawing(d.id)} onStamp={pickShape} onAdd={() => setSaving('new')} onClose={() => setTool('select')}
+              onDelete={d => window.confirm(`Delete "${d.title}" from the library? Tech packs that use it keep their copy.`) && run(async () => { await api.deleteDrawing(d.id); setLibraryVersion(v => v + 1) })} />
+          )}
+          {saving && <DrawingForm key={saving === 'new' ? 'new' : saving.id} title={saving === 'new' ? 'Add my own drawing' : 'Save to the library'} needsFile={saving === 'new'} parts={library.options.parts} style={{ left: 16, top: 68 }} onSave={saveDrawing} onClose={() => setSaving(null)}
+            start={saving === 'new' ? undefined : { title: saving.title, shows: saving.asset_id ? 'opened' : 'closeup', element: pack.callouts.find(c => c.targets.some(t => t.detail_id === saving.id))?.element }} />}
           {tool === 'draw' && <DrawPalette pen={pen} canUndo={canUndo} style={{ left: 16, top: 68 }} onPen={setPen} onClose={() => setTool('select')} onUndo={() => lastDrawn && changeStrokes(lastDrawn, strokes => strokes.slice(0, -1))} />}
           {tool === 'fabric' && (
             <FabricPalette materials={pack.materials} active={fabric} hasFills={pack.figures.some(f => f.fills.length)} style={{ left: 16, top: 68 }}
@@ -241,7 +293,7 @@ export function Canvas({ styleId, library, onHome }: {
               onReset={() => run(() => Promise.all(pack.figures.map(f => api.placeFigure(pack.id, f.view, { ...keep(f.view), fills: [] }))))} />
           )}
           <div className="scroller" ref={scroller} onClick={() => { setOpen(null); setMenu(false) }}>
-            <div className={`pages ${tool === 'fabric' || tool === 'draw' ? 'aside' : ''}`}>
+            <div className={`pages ${panel ? 'aside' : ''}`}>
               {pack.pages.map((page, i) => {
                 const pick = picking?.page === page.id ? picking : null
                 const callout = pick?.calloutId ? pack.callouts.find(c => c.id === pick.calloutId) : undefined
@@ -282,7 +334,7 @@ export function Canvas({ styleId, library, onHome }: {
               </div>
             </div>
           </div>
-          <div className={`thumbs ${tool === 'fabric' || tool === 'draw' ? 'away' : ''}`}>
+          <div className={`thumbs ${panel ? 'away' : ''}`}>
             {pack.pages.map((p, i) => <button key={p.id} className={i === current ? 'on' : ''} onClick={() => goTo(i)} title={p.title} aria-label={p.title} />)}
             <button className="plus" onClick={() => { goTo(pack.pages.length - 1); setMenu(true) }} aria-label="Add page">+</button>
           </div>
