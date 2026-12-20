@@ -25,15 +25,24 @@ def _descriptions(api: httpx.Client) -> str:
 
 
 def _drawings(api: httpx.Client) -> str:
-    saved = {(row["title"], row["source_ref"]) for row in api.get("/drawings").json()}
+    saved = {_look(row): row for row in api.get("/drawings").raise_for_status().json()}
     entries = json.loads((DRAWINGS / "library.json").read_text())
-    fresh = [entry for entry in entries if (entry["title"], entry["source_ref"]) not in saved]
+    fresh = [entry for entry in entries if _look(entry) not in saved]
+    for entry in entries:
+        row = saved.get(_look(entry))
+        if row and row["source_ref"] != entry["source_ref"]:
+            renamed = {**row, "source_ref": entry["source_ref"]}
+            api.put(f"/drawings/{row['id']}", json=renamed).raise_for_status()
     for entry in fresh:
         fields = {key: value for key, value in entry.items() if key != "file"}
         if entry["file"]:
             fields["asset_id"] = _upload(api, DRAWINGS / entry["file"])
         api.post("/drawings", json=fields).raise_for_status()
     return f"Detail drawings: added {len(fresh)}, {len(entries) - len(fresh)} already there."
+
+
+def _look(drawing: dict) -> str:
+    return json.dumps([drawing[key] for key in ("title", "garment_type", "callouts")])
 
 
 def _upload(api: httpx.Client, path: Path) -> str:

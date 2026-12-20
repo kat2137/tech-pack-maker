@@ -1431,6 +1431,449 @@
   ]
  },
  {
+  "file": "trouser-fly-open.png",
+  "title": "Button fly, open",
+  "shows": "opened",
+  "element": "fly",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "CF metal hook",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.56,
+      "y": 0.275
+     }
+    ]
+   },
+   {
+    "text": "CF metal bar",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.718,
+      "y": 0.354
+     }
+    ]
+   },
+   {
+    "text": "15mm buttonhole",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.667,
+      "y": 0.24
+     },
+     {
+      "x": 0.528,
+      "y": 0.364
+     }
+    ]
+   },
+   {
+    "text": "Outer fly in self",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.649,
+      "y": 0.469
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Corozo buttons 15mm",
+    "placement": "Front fly, waistband, back pocket"
+   },
+   {
+    "role": "trim",
+    "name": "Metal hook and bar",
+    "placement": "CF waistband"
+   },
+   {
+    "role": "trim",
+    "name": "Waistband facing tape",
+    "placement": "Waistband, inner fly"
+   },
+   {
+    "role": "lining",
+    "name": "100% Bemberg cupro lining",
+    "placement": "All trouser except waistband"
+   }
+  ]
+ },
+ {
+  "file": "trouser-waistband-inside.png",
+  "title": "Trouser front, inside",
+  "shows": "inside",
+  "element": "waistband",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Inside edgestitch on the prefabricated tailored waistband",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.205,
+      "y": 0.21
+     }
+    ]
+   },
+   {
+    "text": "Waistband tape tucked to the lining",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.287,
+      "y": 0.292
+     },
+     {
+      "x": 0.723,
+      "y": 0.292
+     }
+    ]
+   },
+   {
+    "text": "Fly facing topstitched",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.549,
+      "y": 0.518
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Waistband facing tape",
+    "placement": "Waistband, inner fly"
+   },
+   {
+    "role": "lining",
+    "name": "100% Bemberg cupro lining",
+    "placement": "All trouser except waistband"
+   }
+  ]
+ },
+ {
+  "file": "trouser-fly-facing.png",
+  "title": "Fly facing and binding",
+  "shows": "closeup",
+  "element": "fly",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Binding topstitched",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.398,
+      "y": 0.387
+     }
+    ]
+   },
+   {
+    "text": "Seam covered with binding",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.364,
+      "y": 0.534
+     }
+    ]
+   },
+   {
+    "text": "Outer fly folded in",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.598,
+      "y": 0.518
+     }
+    ]
+   },
+   {
+    "text": "Fly facing",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.516,
+      "y": 0.567
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "trouser-welt-pocket.png",
+  "title": "Welt pocket with button",
+  "shows": "closeup",
+  "element": "pocket",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Welt pocket",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.508,
+      "y": 0.357
+     }
+    ]
+   },
+   {
+    "text": "15mm vertical buttonhole",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.511,
+      "y": 0.636
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Corozo buttons 15mm",
+    "placement": "Front fly, waistband, back pocket"
+   }
+  ]
+ },
+ {
+  "file": "trouser-back-inside.png",
+  "title": "Trouser back, inside",
+  "shows": "inside",
+  "element": "waistband",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Inside edgestitch on the prefabricated tailored waistband",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.41,
+      "y": 0.134
+     }
+    ]
+   },
+   {
+    "text": "Waistband tape tucked to the lining",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.156,
+      "y": 0.2
+     },
+     {
+      "x": 0.33,
+      "y": 0.203
+     },
+     {
+      "x": 0.661,
+      "y": 0.203
+     },
+     {
+      "x": 0.844,
+      "y": 0.2
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Waistband facing tape",
+    "placement": "Waistband, inner fly"
+   },
+   {
+    "role": "lining",
+    "name": "100% Bemberg cupro lining",
+    "placement": "All trouser except waistband"
+   }
+  ]
+ },
+ {
+  "file": "jeans-inside-front.png",
+  "title": "Jeans front, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 03",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Lining comes under the waistband",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.352,
+      "y": 0.275
+     }
+    ]
+   },
+   {
+    "text": "Facing topstitched on the left side",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.438,
+      "y": 0.518
+     }
+    ]
+   },
+   {
+    "text": "Fly facing folded under and topstitched",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.47,
+      "y": 0.652
+     }
+    ]
+   },
+   {
+    "text": "Pockets lined with cotton lining",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.754,
+      "y": 0.518
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Silk twill lining",
+    "placement": "Legs, pockets"
+   },
+   {
+    "role": "lining",
+    "name": "Cotton pocket lining",
+    "placement": "Front pockets"
+   }
+  ]
+ },
+ {
+  "file": "jeans-inside-back.png",
+  "title": "Jeans back, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 03",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Lining comes under the waistband",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.689,
+      "y": 0.213
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Silk twill lining",
+    "placement": "Legs, pockets"
+   }
+  ]
+ },
+ {
+  "file": "cape-side.png",
+  "title": "Cape, side",
+  "shows": "element",
+  "element": "seam",
+  "garment_type": "jumpsuit",
+  "source_ref": "Jumpsuit 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Cape side seams overlocked, topstitched towards the side",
+    "element": "seam",
+    "points": [
+     {
+      "x": 0.464,
+      "y": 0.534
+     },
+     {
+      "x": 0.628,
+      "y": 0.534
+     }
+    ]
+   },
+   {
+    "text": "Cape hem folded in with heat seal",
+    "element": "hem",
+    "points": [
+     {
+      "x": 0.23,
+      "y": 0.93
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Heat seal",
+    "placement": "Neckline, backline, armholes, legline, cape hem"
+   }
+  ]
+ },
+ {
+  "file": "cape-inside.png",
+  "title": "Cape, inside",
+  "shows": "inside",
+  "element": "neckline",
+  "garment_type": "jumpsuit",
+  "source_ref": "Jumpsuit 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Cape neckline attached with coverstitch, seam allowance between bodysuit and cape",
+    "element": "neckline",
+    "points": [
+     {
+      "x": 0.541,
+      "y": 0.498
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
   "file": null,
   "title": "Pocket bag behind a welt",
   "shows": "hidden",
