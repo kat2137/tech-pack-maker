@@ -29,6 +29,15 @@ def test_choices_include_the_words_used_in_the_knowledge(client):
     assert len(choices["parts"]) == 36
 
 
+def test_choices_list_subtypes_per_garment_and_the_genders(client):
+    entry = {"kind": "callout", "text": "x", "garment_type": "coat", "subtype": "opera coat"}
+    client.post("/knowledge", json=entry)
+    choices = client.get("/options").json()
+    assert {"trench coat", "parka", "opera coat"} <= set(choices["subtypes"]["coat"])
+    assert "blazer" in choices["subtypes"]["jacket"]
+    assert choices["genders"] == ["womenswear", "menswear", "unisex"]
+
+
 def test_the_fabric_is_assumed_from_its_name_and_marked_to_confirm(client, style, pack):
     body = {"role": "main", "name": "Navy pig suede", "construction": ""}
     entry = {"kind": "callout", "text": "x", "fabric": "suede"}

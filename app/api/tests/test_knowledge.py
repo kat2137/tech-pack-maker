@@ -128,3 +128,53 @@ def test_descriptions_for_another_fabric_come_last(add, learn, suggest):
     learn("Suede coat", garment_type="coat", fabric="suede")
     learn("Coat", garment_type="coat")
     assert suggest(kind="callout", element="collar") == ["Suede coat", "Coat", "Boucle coat"]
+
+
+@pytest.fixture
+def described(client, style):
+    def put(**fields):
+        response = client.put(f"/styles/{style['id']}", json={**style, **fields})
+        assert response.status_code == 200, response.text
+
+    return put
+
+
+def test_descriptions_for_the_same_subtype_come_first(described, learn, suggest):
+    described(subtype="trench coat")
+    learn("Any coat", garment_type="coat")
+    learn("Trench", garment_type="coat", subtype="trench coat")
+    assert suggest(kind="callout", element="collar") == ["Trench", "Any coat"]
+
+
+def test_descriptions_for_another_subtype_come_after_general_ones(described, learn, suggest):
+    described(subtype="trench coat")
+    learn("Parka", garment_type="coat", subtype="parka", seen_in=9)
+    learn("Any coat", garment_type="coat")
+    assert suggest(kind="callout", element="collar") == ["Any coat", "Parka"]
+
+
+def test_descriptions_for_the_other_gender_come_last(described, learn, suggest):
+    described(gender="womenswear")
+    learn("Menswear", garment_type="coat", gender="menswear", seen_in=9)
+    learn("Unisex", garment_type="coat", gender="unisex")
+    learn("Womenswear", garment_type="coat", gender="womenswear")
+    assert suggest(kind="callout", element="collar") == ["Womenswear", "Unisex", "Menswear"]
+
+
+def test_learnt_descriptions_keep_the_subtype_and_gender(client, style, described, add):
+    described(subtype="trench coat", gender="womenswear")
+    add("callouts", text="Storm flap", element="collar")
+    [learnt] = client.post(f"/styles/{style['id']}/knowledge").json()
+    assert (learnt["subtype"], learnt["gender"]) == ("trench coat", "womenswear")
+
+
+def test_import_fills_a_missing_subtype_on_a_reviewed_entry(client, learn, import_entries):
+    learn("Collar fused", garment_type="coat", reviewed=True)
+    learn("Collar bagged out", garment_type="coat", subtype="pea coat", reviewed=True)
+    fields = {"subtype": "trench coat", "gender": "womenswear"}
+    import_entries({"text": "Collar fused", **fields}, {"text": "Collar bagged out", **fields})
+    entries = {e["text"]: (e["subtype"], e["gender"]) for e in client.get("/knowledge").json()}
+    assert entries == {
+        "Collar fused": ("trench coat", "womenswear"),
+        "Collar bagged out": ("pea coat", "womenswear"),
+    }
