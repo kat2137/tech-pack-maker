@@ -102,6 +102,20 @@ def test_import_never_changes_an_entry_you_reviewed(client, learn, import_entrie
     assert known(client) == [("Collar fused", "suede")]
 
 
+def test_import_refreshes_where_a_reviewed_entry_came_from(client, learn, import_entries):
+    learn("Collar fused", garment_type="coat", reviewed=True, source_ref="Client coat")
+    import_entries({"text": "Collar fused", "source_ref": "Coat 01", "seen_in": 2})
+    [entry] = client.get("/knowledge").json()
+    assert (entry["source_ref"], entry["seen_in"], entry["reviewed"]) == ("Coat 01", 2, True)
+
+
+def test_learnt_descriptions_leave_the_brand_out(client, style, add):
+    client.put(f"/styles/{style['id']}", json={**style, "brand": "Client", "season": "AW27"})
+    add("callouts", text="Collar fused", element="collar")
+    [learnt] = client.post(f"/styles/{style['id']}/knowledge").json()
+    assert learnt["source_ref"] == f"AW27 {style['name']}"
+
+
 def test_descriptions_used_in_more_packs_come_first(learn, suggest):
     learn("Rare", seen_in=1)
     learn("Common", seen_in=5)

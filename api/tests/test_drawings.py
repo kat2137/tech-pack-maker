@@ -16,7 +16,7 @@ def library(client, upload):
             "shows": "opened",
             "element": "cuffs",
             "garment_type": "jacket",
-            "source_ref": "Jacket 04",
+            "source_ref": "Jacket 01",
             "asset_id": asset and asset.json()["id"],
             **fields,
         }
@@ -39,6 +39,14 @@ def picture(client, url):
     response = client.get(url)
     assert response.status_code == 200, response.text
     return cv2.imdecode(np.frombuffer(response.content, np.uint8), cv2.IMREAD_COLOR)
+
+
+def test_a_library_drawing_can_be_corrected(client, library):
+    cuff = library()
+    fields = {key: value for key, value in cuff.items() if key != "id"}
+    response = client.put(f"/drawings/{cuff['id']}", json={**fields, "source_ref": "Jacket 02"})
+    assert response.status_code == 200, response.text
+    assert client.get("/drawings").json() == [{**cuff, "source_ref": "Jacket 02"}]
 
 
 def test_using_a_drawing_brings_its_descriptions_and_bom(library, use, pack):
