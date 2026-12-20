@@ -18,12 +18,13 @@ Optional, in a second terminal:
 ```
 cd api
 uv run python scripts/import_knowledge.py
-uv run python scripts/load_trench.py "/path/to/Pack_Suede_Trench.pdf"
-uv run python scripts/forget_pack.py "Pack"
+uv run python scripts/load_trench.py "/path/to/trench.pdf"
+uv run python scripts/forget_pack.py "Coat 02"
 ```
 
-The first imports descriptions from saved tech packs and never changes entries you reviewed. The
-second loads an example. The third removes everything that came only from one pack.
+The first imports descriptions and detail drawings from saved tech packs and never changes the text
+of entries you reviewed. The second loads an example. Packs are stored under neutral names such as
+"Coat 02", never a brand. The third removes everything that came only from one pack.
 
 ## Change the app's screens
 

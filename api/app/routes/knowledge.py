@@ -61,6 +61,8 @@ def import_knowledge(
     unreviewed = [(entry, fields) for entry, fields in matches if not entry.reviewed]
     for entry, fields in unreviewed:
         entry.sqlmodel_update(fields.model_dump())
+    for entry, fields in matches:
+        entry.source_ref, entry.seen_in = fields.source_ref, fields.seen_in
     session.add_all(Knowledge(**fields.model_dump(), workspace_id=workspace_id) for fields in new)
     session.commit()
     return ImportResult(

@@ -72,7 +72,7 @@ def learn_from(
             garment_type=style.garment_type or None,
             fabric=fabric or None,
             origin=Origin.EXTRACTED,
-            source_ref=" ".join(filter(None, (style.brand, style.season, style.name)))[:200],
+            source_ref=" ".join(filter(None, (style.season, style.name)))[:200],
         )
         for key, callout in fresh.items()
         if key not in seen

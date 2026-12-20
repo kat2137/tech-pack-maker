@@ -52,6 +52,18 @@ def add_drawing(fields: DrawingInput, session: DbSession, workspace_id: Workspac
     return drawing
 
 
+@router.put("/drawings/{drawing_id}", response_model=DrawingRead)
+def update_drawing(
+    drawing_id: str, fields: DrawingInput, session: DbSession, workspace_id: WorkspaceId
+):
+    drawing = owned_drawing(session, drawing_id, workspace_id)
+    if fields.asset_id:
+        owned_asset(session, fields.asset_id, workspace_id)
+    drawing.sqlmodel_update(fields.model_dump(mode="json"))
+    session.commit()
+    return drawing
+
+
 @router.delete("/drawings/{drawing_id}", status_code=204)
 def delete_drawing(drawing_id: str, session: DbSession, workspace_id: WorkspaceId):
     session.delete(owned_drawing(session, drawing_id, workspace_id))
