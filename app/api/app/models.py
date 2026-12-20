@@ -53,6 +53,12 @@ class StrokeKind(StrEnum):
     HIDDEN = "hidden"
 
 
+class Gender(StrEnum):
+    WOMENSWEAR = "womenswear"
+    MENSWEAR = "menswear"
+    UNISEX = "unisex"
+
+
 class Source(StrEnum):
     OBSERVED = "observed"
     INFERRED = "inferred"
@@ -140,6 +146,8 @@ class StyleFields(SQLModel):
     size_range: Line = ""
     description: Text = ""
     garment_type: Line = ""
+    subtype: Line = ""
+    gender: Gender | None = None
     collection_id: str | None = Field(
         default=None, foreign_key="collection.id", ondelete="SET NULL"
     )
@@ -263,6 +271,8 @@ class KnowledgeFields(SQLModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
     element: Slug | None = None
     garment_type: Line | None = None
+    subtype: Line | None = None
+    gender: Gender | None = None
     fabric: Line | None = None
     role: MaterialRole | None = None
     placement: Line = ""

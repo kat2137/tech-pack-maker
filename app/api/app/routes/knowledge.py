@@ -63,6 +63,8 @@ def import_knowledge(
         entry.sqlmodel_update(fields.model_dump())
     for entry, fields in matches:
         entry.source_ref, entry.seen_in = fields.source_ref, fields.seen_in
+        entry.subtype = entry.subtype or fields.subtype
+        entry.gender = entry.gender or fields.gender
     session.add_all(Knowledge(**fields.model_dump(), workspace_id=workspace_id) for fields in new)
     session.commit()
     return ImportResult(
@@ -101,6 +103,8 @@ def suggest(
         elements={element} if element else on_style,
         garment_type=style.garment_type,
         fabric=_fabric(session, style_id),
+        subtype=style.subtype,
+        gender=style.gender,
         other_fabrics=kind == KnowledgeKind.CALLOUT,
     )
 

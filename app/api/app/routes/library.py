@@ -2,8 +2,8 @@ from fastapi import APIRouter
 from sqlmodel import select
 
 from app.database import DbSession
-from app.domain.options import FABRICS, GARMENT_TYPES, PARTS, merged
-from app.models import Collection, CollectionFields, Knowledge
+from app.domain.options import FABRICS, GARMENT_TYPES, PARTS, merged, subtypes
+from app.models import Collection, CollectionFields, Gender, Knowledge
 from app.schemas import CollectionRead, Options
 from app.workspace import WorkspaceId
 
@@ -30,6 +30,8 @@ def options(session: DbSession, workspace_id: WorkspaceId):
     entries = session.exec(select(Knowledge).where(Knowledge.workspace_id == workspace_id)).all()
     return Options(
         garment_types=merged(GARMENT_TYPES, (entry.garment_type for entry in entries)),
+        subtypes=subtypes((entry.garment_type, entry.subtype) for entry in entries),
+        genders=list(Gender),
         fabrics=merged(FABRICS, (entry.fabric for entry in entries)),
         parts=PARTS,
     )

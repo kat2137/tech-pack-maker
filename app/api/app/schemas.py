@@ -12,6 +12,7 @@ from app.models import (
     DrawingFields,
     FigureFields,
     Fraction,
+    Gender,
     KnowledgeFields,
     MaterialFields,
     MeasurementFields,
@@ -144,6 +145,8 @@ class StyleCard(StyleSummary):
 
 class Options(SQLModel):
     garment_types: list[str]
+    subtypes: dict[str, list[str]]
+    genders: list[Gender]
     fabrics: list[str]
     parts: list[str]
 
