@@ -1,0 +1,7 @@
+[
+  {"kind": "bom", "text": "Shoulder pads", "garment_type": "coat", "role": "trim", "placement": "Shoulders"},
+  {"kind": "bom", "text": "Fusible interfacing", "garment_type": "coat", "role": "interfacing", "placement": "Collar, facings, flaps"},
+  {"kind": "bom", "text": "Main label", "role": "label", "placement": "Centre back neck"},
+  {"kind": "bom", "text": "Care label", "role": "label", "placement": "Side seam, inside"},
+  {"kind": "bom", "text": "Epaulette button", "element": "epaulette", "role": "trim", "placement": "Epaulettes"}
+]

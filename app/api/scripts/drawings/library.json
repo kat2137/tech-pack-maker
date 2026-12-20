@@ -1,0 +1,2078 @@
+[
+ {
+  "file": "cuff-placket-open.png",
+  "title": "Cuff and sleeve placket, open",
+  "shows": "opened",
+  "element": "sleeve_placket",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 04, Jacket 05, Jacket 06",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Square cross stitched on the top of the placket",
+    "element": "sleeve_placket",
+    "points": [
+     {
+      "x": 0.53,
+      "y": 0.32
+     }
+    ]
+   },
+   {
+    "text": "Placket topstitched with single stitch",
+    "element": "sleeve_placket",
+    "points": [
+     {
+      "x": 0.41,
+      "y": 0.51
+     }
+    ]
+   },
+   {
+    "text": "All cuff edges topstitched with twin needle",
+    "element": "cuffs",
+    "points": [
+     {
+      "x": 0.43,
+      "y": 0.885
+     }
+    ]
+   },
+   {
+    "text": "15mm buttonhole",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.475,
+      "y": 0.8
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Corozo buttons 15mm",
+    "placement": "Front placket, sleeve plackets"
+   },
+   {
+    "role": "interfacing",
+    "name": "Lightweight fusing",
+    "placement": "Cuffs, collar, collar stand, placket"
+   }
+  ]
+ },
+ {
+  "file": "jacket-back-inside.png",
+  "title": "Back, inside",
+  "shows": "inside",
+  "element": "yoke",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 04, Jacket 05, Jacket 06",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Collar stand topstitched, single line stitch",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.43,
+      "y": 0.075
+     }
+    ]
+   },
+   {
+    "text": "Armhole seam topstitched with twin needle",
+    "element": "sleeve",
+    "points": [
+     {
+      "x": 0.855,
+      "y": 0.1
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "coat-belt.png",
+  "title": "Belt with buckle",
+  "shows": "element",
+  "element": "belt",
+  "garment_type": "coat",
+  "source_ref": "Coat 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "4 round machine-stitched buttonholes",
+    "element": "belt",
+    "points": [
+     {
+      "x": 0.385,
+      "y": 0.505
+     }
+    ]
+   },
+   {
+    "text": "Buckle hole made with buttonhole",
+    "element": "belt",
+    "points": [
+     {
+      "x": 0.945,
+      "y": 0.49
+     }
+    ]
+   },
+   {
+    "text": "Belt fused, bagged out and topstitched",
+    "element": "belt",
+    "points": [
+     {
+      "x": 0.74,
+      "y": 0.525
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Brass buckle",
+    "placement": "Belt"
+   },
+   {
+    "role": "interfacing",
+    "name": "Heavyweight fusing",
+    "placement": "Collar, collar stand, cuffs, belt"
+   }
+  ]
+ },
+ {
+  "file": "coat-inside-front.png",
+  "title": "Coat front, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "coat",
+  "source_ref": "Coat 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Lapel bagged out with facing and topstitched",
+    "element": "facing",
+    "points": [
+     {
+      "x": 0.49,
+      "y": 0.155
+     }
+    ]
+   },
+   {
+    "text": "Collar stand fused and topstitched",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.555,
+      "y": 0.095
+     }
+    ]
+   },
+   {
+    "text": "Lining tacked to self",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.625,
+      "y": 0.14
+     },
+     {
+      "x": 0.605,
+      "y": 0.275
+     }
+    ]
+   },
+   {
+    "text": "Lining attached to cuff facing with hand cross-stitch",
+    "element": "cuffs",
+    "points": [
+     {
+      "x": 0.255,
+      "y": 0.455
+     }
+    ]
+   },
+   {
+    "text": "Front facing attached to hem facing and topstitched",
+    "element": "facing",
+    "points": [
+     {
+      "x": 0.595,
+      "y": 0.925
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Satin lining",
+    "placement": "Body, sleeves"
+   }
+  ]
+ },
+ {
+  "file": "coat-inside-back.png",
+  "title": "Coat back, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "coat",
+  "source_ref": "Coat 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Hanging loop sewn in between internal collar and facing",
+    "element": "trim",
+    "points": [
+     {
+      "x": 0.51,
+      "y": 0.085
+     }
+    ]
+   },
+   {
+    "text": "Lining attached to back facing",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.54,
+      "y": 0.125
+     }
+    ]
+   },
+   {
+    "text": "CB lining pleat",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.505,
+      "y": 0.165
+     }
+    ]
+   },
+   {
+    "text": "Lining seams all bagged out",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.69,
+      "y": 0.34
+     },
+     {
+      "x": 0.505,
+      "y": 0.595
+     }
+    ]
+   },
+   {
+    "text": "Lining attached to hem facing by hand cross-stitch",
+    "element": "hem",
+    "points": [
+     {
+      "x": 0.64,
+      "y": 0.885
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Satin lining",
+    "placement": "Body, sleeves"
+   }
+  ]
+ },
+ {
+  "file": "jacket-inside-front.png",
+  "title": "Jacket front, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Collar bagged out with leather",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.52,
+      "y": 0.175
+     }
+    ]
+   },
+   {
+    "text": "Collar stand topstitched",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.45,
+      "y": 0.27
+     }
+    ]
+   },
+   {
+    "text": "Front facing attached to hem facing and topstitched",
+    "element": "facing",
+    "points": [
+     {
+      "x": 0.335,
+      "y": 0.785
+     }
+    ]
+   },
+   {
+    "text": "Lining tacked to self",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.68,
+      "y": 0.445
+     },
+     {
+      "x": 0.665,
+      "y": 0.65
+     }
+    ]
+   },
+   {
+    "text": "Lining attached to cuff facing with hand cross-stitch",
+    "element": "cuffs",
+    "points": [
+     {
+      "x": 0.12,
+      "y": 0.83
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Heavy viscose twill lining",
+    "placement": "Body, sleeves"
+   }
+  ]
+ },
+ {
+  "file": "jacket-inside-back.png",
+  "title": "Jacket back, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Hanging loop sewn in between internal collar and facing",
+    "element": "trim",
+    "points": [
+     {
+      "x": 0.505,
+      "y": 0.175
+     }
+    ]
+   },
+   {
+    "text": "Lining attached to back facing",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.56,
+      "y": 0.235
+     }
+    ]
+   },
+   {
+    "text": "CB lining pleat",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.535,
+      "y": 0.555
+     }
+    ]
+   },
+   {
+    "text": "Lining seams all bagged out",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.73,
+      "y": 0.255
+     }
+    ]
+   },
+   {
+    "text": "Lining attached to hem facing by hand cross-stitch",
+    "element": "hem",
+    "points": [
+     {
+      "x": 0.72,
+      "y": 0.865
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Heavy viscose twill lining",
+    "placement": "Body, sleeves"
+   }
+  ]
+ },
+ {
+  "file": "jacket-front-open.png",
+  "title": "Double-breasted front, open",
+  "shows": "opened",
+  "element": "button",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 01, Coat 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "3 buttonholes for 20mm buttons on the right side lapel",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.245,
+      "y": 0.545
+     },
+     {
+      "x": 0.285,
+      "y": 0.65
+     },
+     {
+      "x": 0.32,
+      "y": 0.755
+     }
+    ]
+   },
+   {
+    "text": "Buttons stitched on the inner lapel",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.54,
+      "y": 0.53
+     },
+     {
+      "x": 0.535,
+      "y": 0.668
+     },
+     {
+      "x": 0.54,
+      "y": 0.78
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Horn buttons 20mm",
+    "placement": "Front lapel"
+   }
+  ]
+ },
+ {
+  "file": "overlap-flap-open.png",
+  "title": "Buttoned overlap flap, open",
+  "shows": "opened",
+  "element": "closure",
+  "garment_type": "",
+  "source_ref": "Baby wrap 01",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "3 buttons attached on top of the inner flap",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.297,
+      "y": 0.51
+     },
+     {
+      "x": 0.49,
+      "y": 0.51
+     },
+     {
+      "x": 0.7,
+      "y": 0.51
+     }
+    ]
+   },
+   {
+    "text": "Inner edge folded in, fused and topstitched",
+    "element": "edge_finish",
+    "points": [
+     {
+      "x": 0.765,
+      "y": 0.52
+     }
+    ]
+   },
+   {
+    "text": "3 buttonholes on the outer flap",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.305,
+      "y": 0.73
+     },
+     {
+      "x": 0.495,
+      "y": 0.73
+     },
+     {
+      "x": 0.695,
+      "y": 0.73
+     }
+    ]
+   },
+   {
+    "text": "Edge fused and topstitched",
+    "element": "edge_finish",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0.715
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Buttons",
+    "placement": "Closure"
+   }
+  ]
+ },
+ {
+  "file": "hem-insert.png",
+  "title": "Triangle hem insert",
+  "shows": "closeup",
+  "element": "insert",
+  "garment_type": "swim shorts",
+  "source_ref": "Swim shorts 01",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Hem finished with self-binding",
+    "element": "hem",
+    "points": [
+     {
+      "x": 0.485,
+      "y": 0.28
+     }
+    ]
+   },
+   {
+    "text": "Edgestitch",
+    "element": "insert",
+    "points": [
+     {
+      "x": 0.515,
+      "y": 0.625
+     },
+     {
+      "x": 0.72,
+      "y": 0.77
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "pocket-bag-popper.png",
+  "title": "Pocket with bag and popper",
+  "shows": "hidden",
+  "element": "pocket",
+  "garment_type": "swim shorts",
+  "source_ref": "Swim shorts 01",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Popper under the flap, connects to small pocket",
+    "element": "fastener",
+    "points": [
+     {
+      "x": 0.395,
+      "y": 0.36
+     }
+    ]
+   },
+   {
+    "text": "Pocket flap ends in the pocket seam",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.56,
+      "y": 0.345
+     }
+    ]
+   },
+   {
+    "text": "Small pocket topstitched 0.5cm from the edge",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.43,
+      "y": 0.53
+     }
+    ]
+   },
+   {
+    "text": "Pocket overlocked",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.45,
+      "y": 0.845
+     }
+    ]
+   },
+   {
+    "text": "Puller holes finished with eyelet bartack",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.755,
+      "y": 0.25
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Plastic poppers, 0.5cm",
+    "placement": "Pocket flap and small pocket"
+   }
+  ]
+ },
+ {
+  "file": "shirt-cuff-open.png",
+  "title": "Double cuff, open",
+  "shows": "opened",
+  "element": "cuffs",
+  "garment_type": "shirt",
+  "source_ref": "Shirt 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Placket bagged out and topstitched with a square finish",
+    "element": "sleeve_placket",
+    "points": [
+     {
+      "x": 0.56,
+      "y": 0.275
+     }
+    ]
+   },
+   {
+    "text": "Sleeve opening finished with binding",
+    "element": "sleeve_placket",
+    "points": [
+     {
+      "x": 0.505,
+      "y": 0.345
+     }
+    ]
+   },
+   {
+    "text": "Buttonholes on right side cuff",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.46,
+      "y": 0.8
+     }
+    ]
+   },
+   {
+    "text": "Buttons concealed on the inside of the cuff",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.69,
+      "y": 0.77
+     }
+    ]
+   },
+   {
+    "text": "Topstitch",
+    "element": "cuffs",
+    "points": [
+     {
+      "x": 0.585,
+      "y": 0.635
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "4-hole buttons, 9mm",
+    "placement": "Cuffs and placket"
+   },
+   {
+    "role": "interfacing",
+    "name": "Lightweight fusing",
+    "placement": "Cuffs, collar, collar stand, placket"
+   }
+  ]
+ },
+ {
+  "file": "shirt-placket-open.png",
+  "title": "Concealed placket, open",
+  "shows": "opened",
+  "element": "placket",
+  "garment_type": "shirt",
+  "source_ref": "Shirt 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Buttonholes on concealed placket on right side front",
+    "element": "placket",
+    "points": [
+     {
+      "x": 0.435,
+      "y": 0.665
+     }
+    ]
+   },
+   {
+    "text": "Buttons attached on the left side button placket",
+    "element": "placket",
+    "points": [
+     {
+      "x": 0.52,
+      "y": 0.56
+     }
+    ]
+   },
+   {
+    "text": "Concealed button placket fused and topstitched",
+    "element": "placket",
+    "points": [
+     {
+      "x": 0.45,
+      "y": 0.47
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "4-hole buttons, 9mm",
+    "placement": "Cuffs and placket"
+   },
+   {
+    "role": "interfacing",
+    "name": "Lightweight fusing",
+    "placement": "Cuffs, collar, collar stand, placket"
+   }
+  ]
+ },
+ {
+  "file": "wrap-collar-closed.png",
+  "title": "Wrap collar, closed",
+  "shows": "opened",
+  "element": "collar",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Collar stand is one piece with lapel facing",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.4,
+      "y": 0.19
+     }
+    ]
+   },
+   {
+    "text": "Back collar topstitched 1mm until shoulder seams",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.65,
+      "y": 0.175
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "4-hole buttons, 14mm",
+    "placement": "Cuffs and lapel"
+   }
+  ]
+ },
+ {
+  "file": "wrap-collar-open.png",
+  "title": "Wrap collar, open",
+  "shows": "opened",
+  "element": "collar",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Hanger loop on CB collar stand",
+    "element": "trim",
+    "points": [
+     {
+      "x": 0.485,
+      "y": 0.135
+     }
+    ]
+   },
+   {
+    "text": "Collar stand and lapel topstitched 1mm",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.29,
+      "y": 0.22
+     }
+    ]
+   },
+   {
+    "text": "Collar fused and bagged out",
+    "element": "collar",
+    "points": [
+     {
+      "x": 0.725,
+      "y": 0.29
+     }
+    ]
+   },
+   {
+    "text": "Buttonhole on left lapel at 45°",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.66,
+      "y": 0.54
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "4-hole buttons, 14mm",
+    "placement": "Cuffs and lapel"
+   }
+  ]
+ },
+ {
+  "file": "wrap-front-open.png",
+  "title": "Hidden button lapel, open",
+  "shows": "opened",
+  "element": "facing",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Button handsewn to right lapel",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.405,
+      "y": 0.245
+     }
+    ]
+   },
+   {
+    "text": "Buttons bagged out between outside and facing",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.44,
+      "y": 0.525
+     },
+     {
+      "x": 0.44,
+      "y": 0.66
+     },
+     {
+      "x": 0.44,
+      "y": 0.79
+     }
+    ]
+   },
+   {
+    "text": "Outside lapel bagged out",
+    "element": "facing",
+    "points": [
+     {
+      "x": 0.655,
+      "y": 0.305
+     }
+    ]
+   },
+   {
+    "text": "Inside lapel tucked to outside",
+    "element": "facing",
+    "points": [
+     {
+      "x": 0.66,
+      "y": 0.585
+     },
+     {
+      "x": 0.665,
+      "y": 0.71
+     }
+    ]
+   },
+   {
+    "text": "Lapels joined until here",
+    "element": "facing",
+    "points": [
+     {
+      "x": 0.665,
+      "y": 0.49
+     },
+     {
+      "x": 0.67,
+      "y": 0.81
+     }
+    ]
+   },
+   {
+    "text": "Hem folded inside and edgestitched over the lapel",
+    "element": "hem",
+    "points": [
+     {
+      "x": 0.56,
+      "y": 0.92
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "4-hole buttons, 14mm",
+    "placement": "Cuffs and lapel"
+   }
+  ]
+ },
+ {
+  "file": "patch-pocket-outside.png",
+  "title": "Patch pocket with opening, outside",
+  "shows": "element",
+  "element": "pocket",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Edgestitch",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.795,
+      "y": 0.065
+     }
+    ]
+   },
+   {
+    "text": "Bartack",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.79,
+      "y": 0.235
+     },
+     {
+      "x": 0.79,
+      "y": 0.265
+     }
+    ]
+   },
+   {
+    "text": "Topstitch 1cm",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.5,
+      "y": 0.295
+     }
+    ]
+   },
+   {
+    "text": "Bottom folded and stitched inwards",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.51,
+      "y": 0.95
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "inside-pocket-snaps.png",
+  "title": "Inside pocket with ring snaps",
+  "shows": "inside",
+  "element": "pocket",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Ring snaps",
+    "element": "fastener",
+    "points": [
+     {
+      "x": 0.395,
+      "y": 0.405
+     },
+     {
+      "x": 0.59,
+      "y": 0.405
+     }
+    ]
+   },
+   {
+    "text": "Seam allowance folded inwards and edgestitched",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.29,
+      "y": 0.64
+     }
+    ]
+   },
+   {
+    "text": "Top folded inwards and topstitched",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.565,
+      "y": 0.46
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Ring snaps 10mm",
+    "placement": "Internal front pockets"
+   }
+  ]
+ },
+ {
+  "file": "cuff-sleeve-opening.png",
+  "title": "Cuff with sleeve opening",
+  "shows": "closeup",
+  "element": "sleeve_placket",
+  "garment_type": "jacket",
+  "source_ref": "Jacket 02",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Bartack",
+    "element": "sleeve_placket",
+    "points": [
+     {
+      "x": 0.49,
+      "y": 0.195
+     }
+    ]
+   },
+   {
+    "text": "Seam allowance folded outwards and topstitched",
+    "element": "sleeve_placket",
+    "points": [
+     {
+      "x": 0.33,
+      "y": 0.42
+     }
+    ]
+   },
+   {
+    "text": "Seam allowance folded inwards and topstitched",
+    "element": "sleeve_placket",
+    "points": [
+     {
+      "x": 0.48,
+      "y": 0.43
+     }
+    ]
+   },
+   {
+    "text": "Cuff hem fused and bagged out",
+    "element": "cuffs",
+    "points": [
+     {
+      "x": 0.39,
+      "y": 0.91
+     }
+    ]
+   },
+   {
+    "text": "Edgestitch",
+    "element": "cuffs",
+    "points": [
+     {
+      "x": 0.72,
+      "y": 0.765
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "4-hole buttons, 14mm",
+    "placement": "Cuffs and lapel"
+   }
+  ]
+ },
+ {
+  "file": "skirt-patch-pocket.png",
+  "title": "Patch pocket, twin needle",
+  "shows": "element",
+  "element": "pocket",
+  "garment_type": "skirt",
+  "source_ref": "Skirt 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Pocket edge folded in and topstitched with twin needle",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.47,
+      "y": 0.225
+     }
+    ]
+   },
+   {
+    "text": "Pocket twin needle topstitched around all edges",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.225,
+      "y": 0.66
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "skirt-wrap-tie.png",
+  "title": "Wrap waistband with ties",
+  "shows": "closeup",
+  "element": "waistband",
+  "garment_type": "skirt",
+  "source_ref": "Skirt 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Waistband topstitched on both top and bottom",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.215,
+      "y": 0.07
+     }
+    ]
+   },
+   {
+    "text": "Wrap ties bagged out and topstitched",
+    "element": "strap",
+    "points": [
+     {
+      "x": 0.755,
+      "y": 0.585
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "side-seam-loop.png",
+  "title": "Elastic loop and button in the side seam",
+  "shows": "closeup",
+  "element": "fastener",
+  "garment_type": "playsuit",
+  "source_ref": "Playsuit 01",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Self loops inserted in side seam",
+    "element": "fastener",
+    "points": [
+     {
+      "x": 0.635,
+      "y": 0.575
+     }
+    ]
+   },
+   {
+    "text": "Elastic cuff sewn into the cape",
+    "element": "fastener",
+    "points": [
+     {
+      "x": 0.52,
+      "y": 0.54
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "swimsuit-inside.png",
+  "title": "Swimsuit, inside",
+  "shows": "inside",
+  "element": "cups",
+  "garment_type": "swimsuit",
+  "source_ref": "Swimsuit 03",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Cup pocket opening finished with coverstitch",
+    "element": "cups",
+    "points": [
+     {
+      "x": 0.275,
+      "y": 0.3
+     }
+    ]
+   },
+   {
+    "text": "Lining darts overlocked",
+    "element": "dart",
+    "points": [
+     {
+      "x": 0.64,
+      "y": 0.31
+     }
+    ]
+   },
+   {
+    "text": "Cup and cup pocket seam bagged out into the body lining",
+    "element": "cups",
+    "points": [
+     {
+      "x": 0.42,
+      "y": 0.4
+     }
+    ]
+   },
+   {
+    "text": "Lining joined at gusset",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.5,
+      "y": 0.965
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Silicone cup inserts, removable",
+    "placement": "Cup lining"
+   },
+   {
+    "role": "trim",
+    "name": "Rubber elastic",
+    "placement": "Underarm, neckline, strap edges, legline"
+   }
+  ]
+ },
+ {
+  "file": "bikini-top-inside.png",
+  "title": "Bikini top, inside",
+  "shows": "inside",
+  "element": "cups",
+  "garment_type": "bikini top",
+  "source_ref": "Bikini top 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Cup pocket opening finished with coverstitch",
+    "element": "cups",
+    "points": [
+     {
+      "x": 0.505,
+      "y": 0.57
+     }
+    ]
+   },
+   {
+    "text": "Lining darts overlocked",
+    "element": "dart",
+    "points": [
+     {
+      "x": 0.91,
+      "y": 0.61
+     }
+    ]
+   },
+   {
+    "text": "Cup and cup pocket seam bagged out into the underband seam",
+    "element": "cups",
+    "points": [
+     {
+      "x": 0.705,
+      "y": 0.665
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Silicone cup inserts, removable",
+    "placement": "Cup lining"
+   },
+   {
+    "role": "trim",
+    "name": "Rubber elastic",
+    "placement": "Underarm, neckline, strap edges, legline"
+   }
+  ]
+ },
+ {
+  "file": "briefs-pouch-inside.png",
+  "title": "Pouch, inside",
+  "shows": "inside",
+  "element": "insert",
+  "garment_type": "briefs",
+  "source_ref": "Briefs 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Edge folded out to form channel, framilon attached with zigzag",
+    "element": "insert",
+    "points": [
+     {
+      "x": 0.5,
+      "y": 0.475
+     }
+    ]
+   },
+   {
+    "text": "Pouch edges joined with legline",
+    "element": "insert",
+    "points": [
+     {
+      "x": 0.44,
+      "y": 0.72
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Framilon",
+    "placement": "Pouch"
+   }
+  ]
+ },
+ {
+  "file": "trouser-fly-open.png",
+  "title": "Button fly, open",
+  "shows": "opened",
+  "element": "fly",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "CF metal hook",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.56,
+      "y": 0.275
+     }
+    ]
+   },
+   {
+    "text": "CF metal bar",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.718,
+      "y": 0.354
+     }
+    ]
+   },
+   {
+    "text": "15mm buttonhole",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.667,
+      "y": 0.24
+     },
+     {
+      "x": 0.528,
+      "y": 0.364
+     }
+    ]
+   },
+   {
+    "text": "Outer fly in self",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.649,
+      "y": 0.469
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Corozo buttons 15mm",
+    "placement": "Front fly, waistband, back pocket"
+   },
+   {
+    "role": "trim",
+    "name": "Metal hook and bar",
+    "placement": "CF waistband"
+   },
+   {
+    "role": "trim",
+    "name": "Waistband facing tape",
+    "placement": "Waistband, inner fly"
+   },
+   {
+    "role": "lining",
+    "name": "100% Bemberg cupro lining",
+    "placement": "All trouser except waistband"
+   }
+  ]
+ },
+ {
+  "file": "trouser-waistband-inside.png",
+  "title": "Trouser front, inside",
+  "shows": "inside",
+  "element": "waistband",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Inside edgestitch on the prefabricated tailored waistband",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.205,
+      "y": 0.21
+     }
+    ]
+   },
+   {
+    "text": "Waistband tape tucked to the lining",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.287,
+      "y": 0.292
+     },
+     {
+      "x": 0.723,
+      "y": 0.292
+     }
+    ]
+   },
+   {
+    "text": "Fly facing topstitched",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.549,
+      "y": 0.518
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Waistband facing tape",
+    "placement": "Waistband, inner fly"
+   },
+   {
+    "role": "lining",
+    "name": "100% Bemberg cupro lining",
+    "placement": "All trouser except waistband"
+   }
+  ]
+ },
+ {
+  "file": "trouser-fly-facing.png",
+  "title": "Fly facing and binding",
+  "shows": "closeup",
+  "element": "fly",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Binding topstitched",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.398,
+      "y": 0.387
+     }
+    ]
+   },
+   {
+    "text": "Seam covered with binding",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.364,
+      "y": 0.534
+     }
+    ]
+   },
+   {
+    "text": "Outer fly folded in",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.598,
+      "y": 0.518
+     }
+    ]
+   },
+   {
+    "text": "Fly facing",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.516,
+      "y": 0.567
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": "trouser-welt-pocket.png",
+  "title": "Welt pocket with button",
+  "shows": "closeup",
+  "element": "pocket",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": true,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Welt pocket",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.508,
+      "y": 0.357
+     }
+    ]
+   },
+   {
+    "text": "15mm vertical buttonhole",
+    "element": "button",
+    "points": [
+     {
+      "x": 0.511,
+      "y": 0.636
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Corozo buttons 15mm",
+    "placement": "Front fly, waistband, back pocket"
+   }
+  ]
+ },
+ {
+  "file": "trouser-back-inside.png",
+  "title": "Trouser back, inside",
+  "shows": "inside",
+  "element": "waistband",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 02",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Inside edgestitch on the prefabricated tailored waistband",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.41,
+      "y": 0.134
+     }
+    ]
+   },
+   {
+    "text": "Waistband tape tucked to the lining",
+    "element": "waistband",
+    "points": [
+     {
+      "x": 0.156,
+      "y": 0.2
+     },
+     {
+      "x": 0.33,
+      "y": 0.203
+     },
+     {
+      "x": 0.661,
+      "y": 0.203
+     },
+     {
+      "x": 0.844,
+      "y": 0.2
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Waistband facing tape",
+    "placement": "Waistband, inner fly"
+   },
+   {
+    "role": "lining",
+    "name": "100% Bemberg cupro lining",
+    "placement": "All trouser except waistband"
+   }
+  ]
+ },
+ {
+  "file": "jeans-inside-front.png",
+  "title": "Jeans front, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 03",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Lining comes under the waistband",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.352,
+      "y": 0.275
+     }
+    ]
+   },
+   {
+    "text": "Facing topstitched on the left side",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.438,
+      "y": 0.518
+     }
+    ]
+   },
+   {
+    "text": "Fly facing folded under and topstitched",
+    "element": "fly",
+    "points": [
+     {
+      "x": 0.47,
+      "y": 0.652
+     }
+    ]
+   },
+   {
+    "text": "Pockets lined with cotton lining",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.754,
+      "y": 0.518
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Silk twill lining",
+    "placement": "Legs, pockets"
+   },
+   {
+    "role": "lining",
+    "name": "Cotton pocket lining",
+    "placement": "Front pockets"
+   }
+  ]
+ },
+ {
+  "file": "jeans-inside-back.png",
+  "title": "Jeans back, inside",
+  "shows": "inside",
+  "element": "lining",
+  "garment_type": "trousers",
+  "source_ref": "Trousers 03",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Lining comes under the waistband",
+    "element": "lining",
+    "points": [
+     {
+      "x": 0.689,
+      "y": 0.213
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "lining",
+    "name": "Silk twill lining",
+    "placement": "Legs, pockets"
+   }
+  ]
+ },
+ {
+  "file": "cape-side.png",
+  "title": "Cape, side",
+  "shows": "element",
+  "element": "seam",
+  "garment_type": "jumpsuit",
+  "source_ref": "Jumpsuit 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Cape side seams overlocked, topstitched towards the side",
+    "element": "seam",
+    "points": [
+     {
+      "x": 0.464,
+      "y": 0.534
+     },
+     {
+      "x": 0.628,
+      "y": 0.534
+     }
+    ]
+   },
+   {
+    "text": "Cape hem folded in with heat seal",
+    "element": "hem",
+    "points": [
+     {
+      "x": 0.23,
+      "y": 0.93
+     }
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "role": "trim",
+    "name": "Heat seal",
+    "placement": "Neckline, backline, armholes, legline, cape hem"
+   }
+  ]
+ },
+ {
+  "file": "cape-inside.png",
+  "title": "Cape, inside",
+  "shows": "inside",
+  "element": "neckline",
+  "garment_type": "jumpsuit",
+  "source_ref": "Jumpsuit 01",
+  "round": false,
+  "strokes": [],
+  "callouts": [
+   {
+    "text": "Cape neckline attached with coverstitch, seam allowance between bodysuit and cape",
+    "element": "neckline",
+    "points": [
+     {
+      "x": 0.541,
+      "y": 0.498
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": null,
+  "title": "Pocket bag behind a welt",
+  "shows": "hidden",
+  "element": "pocket",
+  "garment_type": "coat",
+  "source_ref": "Coat 02",
+  "round": false,
+  "strokes": [
+   {
+    "kind": "hidden",
+    "points": [
+     {
+      "x": 0.5214,
+      "y": 0.0
+     },
+     {
+      "x": 0.3968,
+      "y": 0.0676
+     },
+     {
+      "x": 0.2972,
+      "y": 0.1601
+     },
+     {
+      "x": 0.2295,
+      "y": 0.2811
+     },
+     {
+      "x": 0.1904,
+      "y": 0.4342
+     },
+     {
+      "x": 0.1797,
+      "y": 0.5943
+     },
+     {
+      "x": 0.2046,
+      "y": 1.0
+     },
+     {
+      "x": 0.8203,
+      "y": 0.9324
+     },
+     {
+      "x": 0.8132,
+      "y": 0.6726
+     },
+     {
+      "x": 0.5214,
+      "y": 0.0
+     }
+    ],
+    "curved": false
+   }
+  ],
+  "callouts": [
+   {
+    "text": "Pockets in between lining and self, overlocked",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.8,
+      "y": 0.8
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": null,
+  "title": "Rounded side seam pocket bag",
+  "shows": "hidden",
+  "element": "pocket",
+  "garment_type": "dress",
+  "source_ref": "Dress 02",
+  "round": false,
+  "strokes": [
+   {
+    "kind": "hidden",
+    "points": [
+     {
+      "x": 0.3743,
+      "y": 0.0
+     },
+     {
+      "x": 0.6038,
+      "y": 0.153
+     },
+     {
+      "x": 0.7842,
+      "y": 0.3989
+     },
+     {
+      "x": 0.8443,
+      "y": 0.6721
+     },
+     {
+      "x": 0.7951,
+      "y": 0.9071
+     },
+     {
+      "x": 0.6202,
+      "y": 1.0
+     },
+     {
+      "x": 0.4563,
+      "y": 0.918
+     },
+     {
+      "x": 0.3743,
+      "y": 0.7541
+     },
+     {
+      "x": 0.3306,
+      "y": 0.6448
+     },
+     {
+      "x": 0.1557,
+      "y": 0.5355
+     },
+     {
+      "x": 0.3743,
+      "y": 0.0
+     }
+    ],
+    "curved": true
+   }
+  ],
+  "callouts": [
+   {
+    "text": "Pockets in lining fabric, 15cm opening secured with bartack",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.8443,
+      "y": 0.6721
+     }
+    ]
+   }
+  ],
+  "materials": []
+ },
+ {
+  "file": null,
+  "title": "Square side seam pocket bag",
+  "shows": "hidden",
+  "element": "pocket",
+  "garment_type": "swim shorts",
+  "source_ref": "Swim shorts 01",
+  "round": false,
+  "strokes": [
+   {
+    "kind": "hidden",
+    "points": [
+     {
+      "x": 0.3499,
+      "y": 0.0184
+     },
+     {
+      "x": 0.8711,
+      "y": 0.0
+     },
+     {
+      "x": 0.709,
+      "y": 0.8932
+     },
+     {
+      "x": 0.663,
+      "y": 0.9669
+     },
+     {
+      "x": 0.5525,
+      "y": 1.0
+     },
+     {
+      "x": 0.1289,
+      "y": 0.9337
+     },
+     {
+      "x": 0.3499,
+      "y": 0.0184
+     }
+    ],
+    "curved": false
+   }
+  ],
+  "callouts": [
+   {
+    "text": "Pocket sewn into the side seam, overlocked",
+    "element": "pocket",
+    "points": [
+     {
+      "x": 0.663,
+      "y": 0.9669
+     }
+    ]
+   }
+  ],
+  "materials": []
+ }
+]
