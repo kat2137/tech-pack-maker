@@ -6,14 +6,14 @@ import { api, assetUrl } from '../lib/api'
 import { placeUpload, withoutAsset, type PdfChoice, type Placements } from '../lib/crop'
 import { ACCEPT } from '../lib/files'
 import { VIEW_LABELS } from '../lib/pages'
-import type { Asset, Collection, Options, View } from '../lib/types'
+import type { Asset, Collection, Gender, Options, View } from '../lib/types'
 
 const VIEWS: View[] = ['front', 'back', 'inner_front', 'inner_back']
 const HINTS: Record<View, string> = { front: 'required', back: 'seams, slit', inner_front: 'lining, facings', inner_back: 'lining, labels' }
 
 interface Details {
   name: string; style_no: string; brand: string; season: string; sample_size: string; size_range: string
-  collection_id: string; garment_type: string; fabric: string; construction: string; color: string; swatch: Asset | null
+  collection_id: string; garment_type: string; subtype: string; gender: Gender | ''; fabric: string; construction: string; color: string; swatch: Asset | null
 }
 
 function Step({ n, label, state }: { n: number; label: string; state: 'done' | 'on' | '' }) {
@@ -31,7 +31,7 @@ export function Upload({ initialFile, initialCollection, collections, options, o
   const [hot, setHot] = useState(false)
   const [details, setDetails] = useState<Details>({
     name: '', style_no: '', brand: '', season: '', sample_size: 'S', size_range: '', collection_id: initialCollection ?? '',
-    garment_type: '', fabric: '', construction: '', color: '', swatch: null,
+    garment_type: '', subtype: '', gender: '', fabric: '', construction: '', color: '', swatch: null,
   })
   const started = useRef(false)
   const current = placements[view]
@@ -54,8 +54,8 @@ export function Upload({ initialFile, initialCollection, collections, options, o
   }, [initialFile])
 
   const create = () => attempt('create', async () => {
-    const { fabric, construction, color, swatch, collection_id, name, ...header } = details
-    const style = await api.addStyle({ ...header, name: name.trim() || 'Untitled style', collection_id: collection_id || null })
+    const { fabric, construction, color, swatch, collection_id, name, gender, ...header } = details
+    const style = await api.addStyle({ ...header, gender: gender || null, name: name.trim() || 'Untitled style', collection_id: collection_id || null })
     for (const key of VIEWS) {
       const placed = placements[key]
       if (placed) await api.placeFigure(style.id, key, { asset_id: placed.asset.id, crop: placed.crop })
@@ -126,8 +126,12 @@ export function Upload({ initialFile, initialCollection, collections, options, o
         <aside style={{ width: 460, display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto' }}>
           <section className="panel form">
             <label className="field wide"><span className="label">Garment type</span>
-              <select value={details.garment_type} onChange={e => set({ garment_type: e.target.value })}><option value="">Choose…</option>{options.garment_types.map(g => <option key={g}>{g}</option>)}</select>
+              <select value={details.garment_type} onChange={e => set({ garment_type: e.target.value, subtype: '' })}><option value="">Choose…</option>{options.garment_types.map(g => <option key={g}>{g}</option>)}</select>
               <span className="dim" style={{ fontSize: 11 }}>Decides which descriptions are suggested. Your model will fill this in once it's trained.</span></label>
+            <label className="field"><span className="label">Subtype</span>
+              <select value={details.subtype} disabled={!details.garment_type} onChange={e => set({ subtype: e.target.value })}><option value="">Not sure</option>{(options.subtypes[details.garment_type] ?? []).map(g => <option key={g}>{g}</option>)}</select></label>
+            <label className="field"><span className="label">Gender</span>
+              <select value={details.gender} onChange={e => set({ gender: e.target.value as Gender | '' })}><option value="">Not sure</option>{options.genders.map(g => <option key={g}>{g}</option>)}</select></label>
           </section>
           <section className="panel form">
             {text('fabric', 'Main fabric', 'e.g. Navy pig suede')}

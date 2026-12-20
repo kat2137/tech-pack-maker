@@ -23,6 +23,7 @@ export type Page = Schemas['PageWithViews']
 export type PageFields = Schemas['PageFields']
 export type PageKind = Schemas['PageKind']
 export type View = Schemas['View']
+export type Gender = Schemas['Gender']
 export type Asset = Required<Schemas['AssetRead']>
 export type Collection = Schemas['CollectionRead']
 export type Options = Schemas['Options']

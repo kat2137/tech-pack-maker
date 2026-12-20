@@ -983,6 +983,11 @@ export interface components {
             /** Material Id */
             material_id?: string | null;
         };
+        /**
+         * Gender
+         * @enum {string}
+         */
+        Gender: "womenswear" | "menswear" | "unisex";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1006,6 +1011,9 @@ export interface components {
             element?: string | null;
             /** Garment Type */
             garment_type?: string | null;
+            /** Subtype */
+            subtype?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
             /** Fabric */
             fabric?: string | null;
             role?: components["schemas"]["MaterialRole"] | null;
@@ -1046,6 +1054,9 @@ export interface components {
             element?: string | null;
             /** Garment Type */
             garment_type?: string | null;
+            /** Subtype */
+            subtype?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
             /** Fabric */
             fabric?: string | null;
             role?: components["schemas"]["MaterialRole"] | null;
@@ -1328,6 +1339,12 @@ export interface components {
         Options: {
             /** Garment Types */
             garment_types: string[];
+            /** Subtypes */
+            subtypes: {
+                [key: string]: string[];
+            };
+            /** Genders */
+            genders: components["schemas"]["Gender"][];
             /** Fabrics */
             fabrics: string[];
             /** Parts */
@@ -1526,6 +1543,12 @@ export interface components {
              * @default
              */
             garment_type: string;
+            /**
+             * Subtype
+             * @default
+             */
+            subtype: string;
+            gender?: components["schemas"]["Gender"] | null;
             /** Collection Id */
             collection_id?: string | null;
             /** Id */
@@ -1597,6 +1620,12 @@ export interface components {
              * @default
              */
             garment_type: string;
+            /**
+             * Subtype
+             * @default
+             */
+            subtype: string;
+            gender?: components["schemas"]["Gender"] | null;
             /** Collection Id */
             collection_id?: string | null;
         };
@@ -1664,6 +1693,12 @@ export interface components {
              * @default
              */
             garment_type: string;
+            /**
+             * Subtype
+             * @default
+             */
+            subtype: string;
+            gender?: components["schemas"]["Gender"] | null;
             /** Collection Id */
             collection_id?: string | null;
             /** Id */
